@@ -15,7 +15,9 @@
     "vscode": {
       "extensions": [
         "llvm-vs-code-extensions.vscode-clangd",
-		    "twxs.cmake"
+		    "twxs.cmake",
+        "ms-python.python",
+        "vstirbu.vscode-mermaid-preview"
       ]
     }
   }

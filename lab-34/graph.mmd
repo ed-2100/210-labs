@@ -1,0 +1,30 @@
+---
+title: Power Grid Routing Diagram
+config:
+    theme: neutral
+    layout: elk
+---
+flowchart LR
+    0["Substation 0<br>Main Power Plant"]
+    1["Substation 1<br>Primary Transformer Hub"]
+    2["Substation 2<br>High-Voltage Switchyard"]
+    3["Substation 3<br>Industrial Converter"]
+    4["Substation 4<br>Battery Storage Bank"]
+    5["Substation 5<br>Regional Distribution Hub"]
+    6["Substation 6<br>Grid Breaker Station"]
+    7["Substation 7<br>Backup Battery Bank"]
+    8["Substation 8<br>Solar Generation Array"]
+
+    0 --- | 8  | 1
+    0 --- | 21 | 2
+    1 --- | 6  | 2
+    1 --- | 5  | 3
+    1 --- | 4  | 4
+    3 --- | 9  | 4
+    5 --- | 10 | 6
+    6 --- | 3  | 7
+    5 --- | 15 | 7
+    5 --- | 5  | 8
+    6 --- | 7  | 8
+    2 --- | 11 | 7
+    2 --- | 8  | 8

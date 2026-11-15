@@ -1,3 +1,5 @@
 a.out
 main
 build/
+.venv/
+.cache/
