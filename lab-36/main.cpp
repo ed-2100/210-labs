@@ -1,13 +1,30 @@
 // COMSC-210 | Lab 36 | Edwin Burwell
 
 #include <print>
+#include <fstream>
+#include <filesystem>
 
 #include "IntBinaryTree.h"
 
 using namespace std;
 
-int main() {
+int main(int argc, const char** argv) {
     IntBinaryTree tree;
+
+    filesystem::path exe_path(argv[0]);
+    filesystem::path exe_dir = exe_path.parent_path();
+    filesystem::path codes_path = exe_dir / "codes.txt";
+
+    ifstream file(codes_path);
+
+    println("Loading codes and building tree...");
+
+    string buf;
+    while (getline(file, buf)) {
+        tree.insertNode(buf);
+    }
+    
+
 
     array items = {8,2,4,3,9,0,1,5,7,6};
 
