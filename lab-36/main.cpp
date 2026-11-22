@@ -63,7 +63,7 @@ int main(int argc, const char** argv) {
 
     while (choice != 5) {
         println(
-            "===== Records BST =====\n\n"
+            "===== Records BST =====\n"
             "[1] Add\n"
             "[2] Remove\n"
             "[3] Search\n"
@@ -72,6 +72,8 @@ int main(int argc, const char** argv) {
         );
 
         choice = choose_number(1, 5);
+
+        println();
 
         switch (choice) {
             case 1: add_menu(tree); break;
@@ -121,7 +123,19 @@ int choose_number(int min, int max) {
 }
 
 void add_menu(IntBinaryTree& tree) {
+    println("ADD");
 
+    print("Value: ");
+
+    string buf;
+    getline(cin, buf);
+
+    if (tree.searchNode(buf)) {
+        println("\nAlready exists.");
+        return;
+    }
+    
+    tree.insertNode(buf);
 }
 
 void remove_menu(IntBinaryTree& tree) {
