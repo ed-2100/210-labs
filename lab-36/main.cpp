@@ -79,8 +79,7 @@ int main(int argc, const char** argv) {
     }
     println(" Done");
 
-    println("\nDisplaying In Order...");
-    tree.displayInOrder();
+    println();
 
     int choice = 0;
 
@@ -113,12 +112,16 @@ int main(int argc, const char** argv) {
 }
 
 bool parse_int(const string& src, int& dst) {
-    try {
-        dst = stoi(src);
-    } catch (invalid_argument) {
+    const char* first = src.data();
+    const char* last = first + src.size();
+    auto [ptr, err] = from_chars(first, last, dst);
+
+    if (err == errc::invalid_argument || ptr != last) {
         println("\nNot a valid number.");
         return false;
-    } catch (out_of_range) {
+    }
+
+    if (err == errc::result_out_of_range) {
         println("\nDefinitely out of range.");
         return false;
     }
@@ -155,16 +158,14 @@ void add_menu(IntBinaryTree& tree) {
     string buf;
     getline(cin, buf);
 
-    println();
-
     if (tree.searchNode(buf)) {
-        println("Already exists.");
+        println("\nAlready exists.");
         return;
     }
     
     tree.insertNode(buf);
 
-    println("Added.");
+    println("\nAdded.");
 }
 
 void remove_menu(IntBinaryTree& tree) {
@@ -175,16 +176,14 @@ void remove_menu(IntBinaryTree& tree) {
     string buf;
     getline(cin, buf);
 
-    println();
-
     if (!tree.searchNode(buf)) {
-        println("Does not exist.");
+        println("\nDoes not exist.");
         return;
     }
     
     tree.remove(buf);
 
-    println("Removed.");
+    println("\nRemoved.");
 }
 
 void search_menu(IntBinaryTree& tree) {
@@ -212,10 +211,8 @@ void modify_menu(IntBinaryTree& tree) {
     string remove;
     getline(cin, remove);
 
-    println();
-
     if (!tree.searchNode(remove)) {
-        println("Does not exist.");
+        println("\nDoes not exist.");
         return;
     }
     
@@ -224,15 +221,13 @@ void modify_menu(IntBinaryTree& tree) {
 
     getline(cin, add);
 
-    println();
-
     if (tree.searchNode(add)) {
-        println("Already exists.");
+        println("\nAlready exists.");
         return;
     }
     
     tree.remove(remove);
     tree.insertNode(add);
 
-    println("Success.");
+    println("\nSuccess.");
 }
