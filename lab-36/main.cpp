@@ -17,14 +17,32 @@ int main() {
         println(" Done");
     }
 
-    array searches = {-1,4,10};
+    println();
+
+    array removes = {7,1,6};
+
+    for (auto i : removes) {
+        print("Removing {}...", i);
+        tree.remove(i);
+        println(" Done");
+    }
+
+    println();
+
+    array searches = {-1,4, 1,10};
 
     for (auto i : searches) {
         println("Searching {}: {}", i, tree.searchNode(i) ? "Found" : "Missing");
     }
 
+    println("\nPre Order:");
+    tree.displayPreOrder();
+    
+    println("\nPost Order:");
+    tree.displayPostOrder();
+
+    println("\nIn Order");
     tree.displayInOrder();
-    tree.
 
     return 0;
 }
