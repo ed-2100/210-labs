@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <iostream>
 #include <charconv>
+#include <cstdlib>
 
 #include "IntBinaryTree.h"
 
@@ -83,16 +84,31 @@ int main(int argc, const char** argv) {
     filesystem::path exe_dir = exe_path.parent_path();
     filesystem::path codes_path = exe_dir / "codes.txt";
 
-    ifstream file(codes_path);
-
     print("Loading codes and building tree...");
+
+    ifstream f(codes_path);
+
+    if (!f) {
+        println("Failed to open {}", codes_path.string());
+        return EXIT_FAILURE;
+    }
+
     string buf;
-    while (getline(file, buf)) {
+    while (getline(f, buf)) {
         tree.insertNode(move(buf));
     }
-    println(" Done");
 
-    println();
+    if (f.bad()) {
+        println(
+            "An error was encountered while reading from {}",
+            codes_path.string()
+        );
+        return EXIT_FAILURE;
+    }
+
+    f.close();
+
+    println(" Done\n");
 
     int choice = 0;
 
@@ -121,7 +137,7 @@ int main(int argc, const char** argv) {
         println();
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 bool parse_int(const string& src, int& dst) {
