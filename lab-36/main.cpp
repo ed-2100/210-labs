@@ -12,8 +12,8 @@ int main() {
     array items = {8,2,4,3,9,0,1,5,7,6};
 
     for (auto i : items) {
-        print("Inserting {}...", i);
-        tree.insertNode(i);
+        print("Inserting \"{}\"...", i);
+        tree.insertNode(to_string(i));
         println(" Done");
     }
 
@@ -22,8 +22,8 @@ int main() {
     array removes = {7,1,6};
 
     for (auto i : removes) {
-        print("Removing {}...", i);
-        tree.remove(i);
+        print("Removing \"{}\"...", i);
+        tree.remove(to_string(i));
         println(" Done");
     }
 
@@ -32,7 +32,7 @@ int main() {
     array searches = {-1,4, 1,10};
 
     for (auto i : searches) {
-        println("Searching {}: {}", i, tree.searchNode(i) ? "Found" : "Missing");
+        println("Searching \"{}\": {}", i, tree.searchNode(to_string(i)) ? "Found" : "Missing");
     }
 
     println("\nPre Order:");
