@@ -1,6 +1,4 @@
-// Specification file for the IntBinaryTree class
-#ifndef INTBINARYTREE_H
-#define INTBINARYTREE_H
+#pragma once
 
 // The IntBinaryTree class manages a binary tree of integers.
 class IntBinaryTree {
@@ -41,5 +39,3 @@ public:
    void displayPreOrder() const    {  displayPreOrder(root); }
    void displayPostOrder() const   {  displayPostOrder(root); }
 };
-
-#endif // INTBINARYTREE_H
