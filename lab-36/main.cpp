@@ -4,6 +4,7 @@
 #include <fstream>
 #include <filesystem>
 #include <iostream>
+#include <charconv>
 
 #include "IntBinaryTree.h"
 
@@ -42,7 +43,7 @@ int choose_number(int min, int max);
 //  - `tree`: The tree to operate on.
 void add_menu(IntBinaryTree& tree);
 
-// Prompts the user to remove an item to the tree.
+// Prompts the user to remove an item from the tree.
 //
 // ### Arguments
 //
@@ -63,6 +64,18 @@ void search_menu(IntBinaryTree& tree);
 //  - `tree`: The tree to operate on.
 void modify_menu(IntBinaryTree& tree);
 
+// The `main` function
+//
+// Demonstrates a custom implementation of a binary tree.
+//
+// ### Arguments
+//
+// - `argc`: The length of `argv`.
+// - `argv`: The arguments passed to the program.
+//
+// ### Returns
+//
+// A signed integer value, where `0` means success.
 int main(int argc, const char** argv) {
     IntBinaryTree tree;
 
@@ -117,12 +130,12 @@ bool parse_int(const string& src, int& dst) {
     auto [ptr, err] = from_chars(first, last, dst);
 
     if (err == errc::invalid_argument || ptr != last) {
-        println("\nNot a valid number.");
+        println("Not a valid number.");
         return false;
     }
 
     if (err == errc::result_out_of_range) {
-        println("\nDefinitely out of range.");
+        println("Definitely out of range.");
         return false;
     }
 
@@ -141,7 +154,8 @@ int choose_number(int min, int max) {
         if (!parse_int(buf, choice)) continue;
         
         if (choice < min || choice > max) {
-            println("\nOut of range, try again.");
+            println("Out of range.");
+            continue;
         }
 
         break;
