@@ -20,12 +20,22 @@ int main(int argc, const char** argv) {
     print("Loading codes and building tree...");
     string buf;
     while (getline(file, buf)) {
-        tree.insertNode(buf);
+        tree.insertNode(move(buf));
     }
-    println("Done");
+    println(" Done");
 
     println("\nDisplaying In Order...");
     tree.displayInOrder();
+
+    int choice = 0;
+
+    while (choice != 4) {
+        println("===== Records BST =====\n\n"
+                "Main Menu:\n"
+                " 1. Add Entry\n"
+                " 2. Remove Entry\n"
+                " 3. Search for Entry\n");
+    }
 
     return 0;
 }
