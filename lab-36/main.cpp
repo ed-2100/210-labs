@@ -35,9 +35,32 @@ bool parse_int(const string& src, int& dst);
 // The chosen number.
 int choose_number(int min, int max);
 
+// Prompts the user to add an item to the tree.
+//
+// ### Arguments
+//
+//  - `tree`: The tree to operate on.
 void add_menu(IntBinaryTree& tree);
+
+// Prompts the user to remove an item to the tree.
+//
+// ### Arguments
+//
+//  - `tree`: The tree to operate on.
 void remove_menu(IntBinaryTree& tree);
+
+// Prompts the user to search for an item in the tree.
+//
+// ### Arguments
+//
+//  - `tree`: The tree to operate on.
 void search_menu(IntBinaryTree& tree);
+
+// Prompts the user to modify an item in the tree.
+//
+// ### Arguments
+//
+//  - `tree`: The tree to operate on.
 void modify_menu(IntBinaryTree& tree);
 
 int main(int argc, const char** argv) {
@@ -82,6 +105,8 @@ int main(int argc, const char** argv) {
             case 4: modify_menu(tree); break;
             case 5: println("Exiting..."); break;
         }
+
+        println();
     }
 
     return 0;
@@ -130,22 +155,84 @@ void add_menu(IntBinaryTree& tree) {
     string buf;
     getline(cin, buf);
 
+    println();
+
     if (tree.searchNode(buf)) {
-        println("\nAlready exists.");
+        println("Already exists.");
         return;
     }
     
     tree.insertNode(buf);
+
+    println("Added.");
 }
 
 void remove_menu(IntBinaryTree& tree) {
+    println("REMOVE");
 
+    print("Value: ");
+
+    string buf;
+    getline(cin, buf);
+
+    println();
+
+    if (!tree.searchNode(buf)) {
+        println("Does not exist.");
+        return;
+    }
+    
+    tree.remove(buf);
+
+    println("Removed.");
 }
 
 void search_menu(IntBinaryTree& tree) {
+    println("SEARCH");
 
+    print("Value: ");
+
+    string buf;
+    getline(cin, buf);
+
+    println();
+
+    if (tree.searchNode(buf)) {
+        println("Found.");
+    } else {
+        println("Not found.");
+    }
 }
 
 void modify_menu(IntBinaryTree& tree) {
+    println("MODIFY");
 
+    print("Value: ");
+
+    string remove;
+    getline(cin, remove);
+
+    println();
+
+    if (!tree.searchNode(remove)) {
+        println("Does not exist.");
+        return;
+    }
+    
+    string add;
+    print("Replace with: ");
+
+    getline(cin, add);
+
+    println();
+
+    if (tree.searchNode(add)) {
+        println("Already exists.");
+        return;
+    }
+    
+    tree.remove(remove);
+    tree.insertNode(add);
+
+    println("Success.");
 }
