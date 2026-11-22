@@ -13,7 +13,7 @@ private:
    };
 
    // root points to the topmost node of the tree.
-   TreeNode *root;      
+   TreeNode *root;
 
    // Private member functions for internal operations.
    void insert(TreeNode *&, TreeNode *&);
