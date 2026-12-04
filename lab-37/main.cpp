@@ -58,10 +58,29 @@ int main(int argc, const char** argv) {
 
     map<int, list<string>> hash_table;
 
+    print("Inserting items into hash table...");
 
     for (const auto& s : strings) {
-        auto hash gen_hash_index(s);
+        auto hash = gen_hash_index(s);
+
+        auto it = hash_table.find(hash);
+
+        if (it == hash_table.end()) {
+            hash_table.insert_or_assign(hash, list{s});
+        } else {
+            auto it_l = ranges::find(it->second, s);
+
+            if (it_l == it->second.end()) {
+                it->second.push_back(s);
+            } else {
+                *it_l = s;
+            }
+        }
     }
+
+    println(" Done.");
+
+    
 
     return 0; // :)
 }
