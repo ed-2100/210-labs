@@ -53,7 +53,7 @@ int main(int argc, const char** argv) {
 
     println("The sum is {}, which is {}.", sum, sum == 69893419 ? "correct" : "incorrect");
 
-    return 0;
+    return 0; // :)
 }
 
 int64_t sum_ascii(string_view input) {
