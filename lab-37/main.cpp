@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <list>
 #include <map>
+#include <ranges>
 #include <string>
 #include <string_view>
 #include <print>
@@ -80,25 +81,21 @@ int main(int argc, const char** argv) {
 
     println(" Done.");
 
-    
+    println("Printing first 100 entries...");
 
-    return 0; // :)
+    for (const auto& [a, b] : hash_table | ranges::views::take(100)) {
+        println("Key: {} Value: {}", a, b);
+    }
+
+    return 0;
 }
 
 int64_t gen_hash_index(string_view input) {
-    auto sum = 0;
+    int64_t sum = 0;
 
     for (const char& c : input) {
-        sum += c;
+        sum += static_cast<int>(c);
     }
 
     return sum;
 }
-
-/*
-These targets are present in the dataset and can be used for testing:
-536B9DFC93AF
-1DA9D64D02A0
-666D109AA22E
-E1D2665B21EA
-*/
