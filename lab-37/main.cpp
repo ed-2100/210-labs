@@ -5,7 +5,8 @@
 #include <filesystem>
 #include <string_view>
 #include <print>
-#in
+#include <fstream>
+#include <vector>
 
 using namespace std;
 
@@ -16,38 +17,41 @@ int main(int argc, const char** argv) {
     filesystem::path exe_dir = exe_path.parent_path();
     filesystem::path input_path = exe_dir / "lab-37-data-3.txt";
 
-    println("Reading file...");
+    vector<string> strings;
+
+    print("Reading file...");
 
     ifstream f(input_path);
 
     if (!f) {
-        println("Failed to open {}", codes_path.string());
+        println("Failed to open {}", input_path.string());
         return EXIT_FAILURE;
     }
 
     string buf;
     while (getline(f, buf)) {
-        tree.insertNode(move(buf));
+        strings.push_back(move(buf));
     }
 
     if (f.bad()) {
         println(
             "An error was encountered while reading from {}",
-            codes_path.string()
+            input_path.string()
         );
         return EXIT_FAILURE;
     }
 
     f.close();
 
-    println(" Done\n");
+    println(" Done");
 
-    auto input = "536B9DFC93AF";
+    int64_t sum = 0;
 
-    println("Summing {}...", input);
-    auto sum = sum_ascii(input);
+    for (const auto& s : strings) {
+        sum += sum_ascii(s);
+    }
 
-    println("The sum is {}, which is {}.", sum, sum == 729 ? "correct" : "incorrect");
+    println("The sum is {}, which is {}.", sum, sum == 69893419 ? "correct" : "incorrect");
 
     return 0;
 }
