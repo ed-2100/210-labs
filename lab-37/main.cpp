@@ -2,14 +2,46 @@
 
 #include <cassert>
 #include <cstdint>
+#include <filesystem>
 #include <string_view>
 #include <print>
+#in
 
 using namespace std;
 
 int64_t sum_ascii(string_view input);
 
-int main() {
+int main(int argc, const char** argv) {
+    filesystem::path exe_path(argv[0]);
+    filesystem::path exe_dir = exe_path.parent_path();
+    filesystem::path input_path = exe_dir / "lab-37-data-3.txt";
+
+    println("Reading file...");
+
+    ifstream f(input_path);
+
+    if (!f) {
+        println("Failed to open {}", codes_path.string());
+        return EXIT_FAILURE;
+    }
+
+    string buf;
+    while (getline(f, buf)) {
+        tree.insertNode(move(buf));
+    }
+
+    if (f.bad()) {
+        println(
+            "An error was encountered while reading from {}",
+            codes_path.string()
+        );
+        return EXIT_FAILURE;
+    }
+
+    f.close();
+
+    println(" Done\n");
+
     auto input = "536B9DFC93AF";
 
     println("Summing {}...", input);
