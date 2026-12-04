@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <list>
 #include <map>
@@ -14,8 +15,29 @@
 
 using namespace std;
 
+// Sums all the integer ascii representations of the characters in `input`.
+//
+// ### Arguments
+//
+//  - `input`: The string to be summed.
+//
+// ### Returns
+//
+// A 64-bit signed integer representing the resulting sum.
 int64_t gen_hash_index(string_view input);
 
+// The `main` function
+//
+// Demonstrates a custom hash table implementation.
+//
+// ### Arguments
+//
+// - `argc`: The length of `argv`.
+// - `argv`: The arguments passed to the program.
+//
+// ### Returns
+//
+// A signed integer value, where `0` means success.
 int main(int argc, const char** argv) {
     filesystem::path exe_path(argv[0]);
     filesystem::path exe_dir = exe_path.parent_path();
@@ -87,14 +109,14 @@ int main(int argc, const char** argv) {
         println("Key: {} Value: {}", a, b);
     }
 
-    return 0;
+    return EXIT_SUCCESS;
 }
 
 int64_t gen_hash_index(string_view input) {
     int64_t sum = 0;
 
     for (const char& c : input) {
-        sum += static_cast<int>(c);
+        sum += c;
     }
 
     return sum;
