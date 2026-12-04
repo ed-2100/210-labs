@@ -3,6 +3,9 @@
 #include <cassert>
 #include <cstdint>
 #include <filesystem>
+#include <list>
+#include <map>
+#include <string>
 #include <string_view>
 #include <print>
 #include <fstream>
@@ -10,7 +13,7 @@
 
 using namespace std;
 
-int64_t sum_ascii(string_view input);
+int64_t gen_hash_index(string_view input);
 
 int main(int argc, const char** argv) {
     filesystem::path exe_path(argv[0]);
@@ -48,15 +51,22 @@ int main(int argc, const char** argv) {
     int64_t sum = 0;
 
     for (const auto& s : strings) {
-        sum += sum_ascii(s);
+        sum += gen_hash_index(s);
     }
 
     println("The sum is {}, which is {}.", sum, sum == 69893419 ? "correct" : "incorrect");
 
+    map<int, list<string>> hash_table;
+
+
+    for (const auto& s : strings) {
+        auto hash gen_hash_index(s);
+    }
+
     return 0; // :)
 }
 
-int64_t sum_ascii(string_view input) {
+int64_t gen_hash_index(string_view input) {
     auto sum = 0;
 
     for (const char& c : input) {
