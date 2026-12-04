@@ -40,6 +40,7 @@ add_subdirectory(lab-33)
 add_subdirectory(lab-34)
 # lab-35 has no binaries
 add_subdirectory(lab-36)
+add_subdirectory(lab-37)
 
 add_subdirectory(project-1)
 
