@@ -1,28 +1,25 @@
-#include <algorithm>
+// COMSC-210 | Lab 37 | Edwin Burwell
+
+#include <cassert>
 #include <cstdint>
-#include <iostream>
 #include <string_view>
 #include <print>
 
 using namespace std;
 
-uint64_t sum_ascii(string_view input);
+int64_t sum_ascii(string_view input);
 
 int main() {
-    char a = 'A';
-    cout << a << endl;
-    cout << (int) a << endl;
-    int b = 66;
-    cout << b << endl;
-    cout << (char) b << endl;
+    auto input = "536B9DFC93AF";
 
-    cout << sum_ascii("AA") << endl;
+    println("Summing {}...", input);
+    auto sum = sum_ascii(input);
+
+    println("The sum is {}, which is {}.", sum, sum == 729 ? "correct" : "incorrect");
 
     return 0;
 }
 
-//
-//
 int64_t sum_ascii(string_view input) {
     auto sum = 0;
 
