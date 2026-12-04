@@ -109,7 +109,7 @@ int main(int argc, const char** argv) {
         println("Key: {} Value: {}", a, b);
     }
 
-    return EXIT_SUCCESS;
+    return EXIT_SUCCESS; // :)
 }
 
 int64_t gen_hash_index(string_view input) {
