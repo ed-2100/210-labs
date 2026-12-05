@@ -12,6 +12,9 @@
 
 using namespace std;
 
+// The `KeyData` struct.
+//
+// Holds an entry and its metadata.
 struct KeyData {
     string key;
 
@@ -20,10 +23,24 @@ struct KeyData {
     size_t hash;
 };
 
-struct HashTable {
+// The `HashTable` class.
+//
+// A custom data structure that's functionally equivalent to a hash set.
+class HashTable {
+private:
     vector<vector<KeyData>> coarse = {};
     size_t count = 0;
 
+public:
+    // Inserts a key into the `HashTable`.
+    //
+    // ### Arguments
+    //
+    //  - `key`: The key to insert.
+    //
+    // ### Returns
+    //
+    // A boolean value that is true when the 
     bool insert(string key);
     bool exists(const string& key) const;
     bool remove(const string& key);
@@ -376,8 +393,14 @@ void modify_menu(HashTable& table) {
     string key_new;
     getline(cin, key_new);
 
+    if (key_new == key_old) {
+        println("\nNo change.");
+        return;
+    }
+
     if (table.exists(key_new)) {
         println("\nAlready exists.");
+        return;
     }
 
     table.remove(key_old);
