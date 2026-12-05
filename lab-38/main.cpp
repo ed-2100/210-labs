@@ -228,8 +228,8 @@ void HashTable::resize(size_t n) {
     vector<vector<KeyData>> coarse_new;
     coarse_new.resize(n);
 
-    for (auto&& fine : coarse) {
-        for (auto&& item : fine) {
+    for (vector<KeyData>& fine : coarse) {
+        for (KeyData& item : fine) {
             size_t idx_broad = item.hash % coarse_new.size();
             coarse_new[idx_broad].push_back(move(item));
         }
