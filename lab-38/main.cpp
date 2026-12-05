@@ -106,34 +106,34 @@ int main(int argc, const char** argv) {
 
     int choice = 0;
 
-    while (choice != 6) {
+    while (choice != 2) {
         println(
             "===== Hash Tables II =====\n"
-            "[1] Display first 100\n"
-            "[2] Search\n"
-            "[3] Add\n"
-            "[4] Remove\n"
-            "[5] Modify\n"
-            "[6] Exit"
+            "[1] Display first 100"
+            // "[2] Search\n"
+            // "[3] Add\n"
+            // "[4] Remove\n"
+            // "[5] Modify\n"
+            // "[6] Exit"
         );
 
-        choice = choose_number(1, 6);
+        choice = choose_number(1, 2);
 
         println();
 
         switch (choice) {
-            case 1: strings.print_100(); break;
+            case 1: println("Printing..."); strings.print_100(); break;
             // case 2: search_menu(tree); break;
             // case 3: add_menu(tree); break;
             // case 4: remove_menu(tree); break;
             // case 5: modify_menu(tree); break;
-            case 6: println("Exiting..."); break;
+            case 2: println("Exiting..."); break;
         }
 
         println();
     }
 
-    return EXIT_SUCCESS; // :)
+    return EXIT_SUCCESS;
 }
 
 bool HashTable::insert(string key) {
@@ -239,14 +239,12 @@ void HashTable::resize(size_t n) {
 }
 
 void HashTable::print_100() {
-    size_t coarse_idx = 0;
-    size_t fine_idx = 0;
-
-    println("Printing...");
-
     if (coarse.size() == 0) {
         return;
     }
+
+    size_t coarse_idx = 0;
+    size_t fine_idx = 0;
 
     for (size_t i = 0; i < 100; i++) {
         while (fine_idx >= coarse[coarse_idx].size()) {
@@ -258,7 +256,7 @@ void HashTable::print_100() {
             }
         }
 
-        println("{}: {}", i + 1, coarse[coarse_idx][fine_idx].key);
+        println("{}", coarse[coarse_idx][fine_idx].key);
 
         fine_idx += 1;
     }
