@@ -149,7 +149,7 @@ int main(int argc, const char** argv) {
         println();
     }
 
-    return EXIT_SUCCESS;
+    return EXIT_SUCCESS; // :)
 }
 
 bool parse_int(const string& src, int& dst) {
