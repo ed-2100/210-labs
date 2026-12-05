@@ -3,6 +3,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <filesystem>
+#include <iostream>
 #include <string>
 #include <print>
 #include <fstream>
@@ -24,10 +25,36 @@ struct HashTable {
     size_t count = 0;
 
     bool insert(string key);
-    bool exists(string key);
-    bool remove(string key);
+    bool exists(const string& key);
+    bool remove(const string& key);
     void resize(size_t n);
 };
+
+// Helper for parsing integers.
+//
+// Prints an error mesage when invalid input is given.
+//
+// ### Arguments
+//
+//  - `src`: String to parse
+//  - `dst`: Destination to store the parsed integer
+//
+// ### Returns
+//
+// True when parsing was successful.
+bool parse_int(const string& src, int& dst);
+
+// Prompts the user to pick a number in `[min, max]`.
+//
+// ### Arguments
+//
+//  - `min`: The minimum allowed number
+//  - `max`: The maximum allowed number
+//
+// ### Returns
+//
+// The chosen number.
+int choose_number(int min, int max);
 
 // The `main` function
 //
@@ -72,7 +99,36 @@ int main(int argc, const char** argv) {
 
     f.close();
 
-    println(" Done");
+    println(" Done\n");
+
+    int choice = 0;
+
+    while (choice != 6) {
+        println(
+            "===== Hash Tables II =====\n"
+            "[1] Display first 100\n"
+            "[2] Search\n"
+            "[3] Add\n"
+            "[4] Remove\n"
+            "[5] Modify\n"
+            "[6] Exit"
+        );
+
+        choice = choose_number(1, 5);
+
+        println();
+
+        switch (choice) {
+            // case 1: display_menu()
+            // case 2: search_menu(tree); break;
+            // case 3: add_menu(tree); break;
+            // case 4: remove_menu(tree); break;
+            // case 5: modify_menu(tree); break;
+            case 6: println("Exiting..."); break;
+        }
+
+        println();
+    }
 
     return EXIT_SUCCESS; // :)
 }
@@ -109,7 +165,7 @@ bool HashTable::insert(string key) {
     }
 }
 
-bool HashTable::exists(string key) {
+bool HashTable::exists(const string& key) {
     if (coarse.size() == 0) {
         return false;
     }
@@ -134,7 +190,7 @@ bool HashTable::exists(string key) {
     }
 }
 
-bool HashTable::remove(string key) {
+bool HashTable::remove(const string& key) {
     if (coarse.size() == 0) {
         return false;
     }
@@ -177,4 +233,44 @@ void HashTable::resize(size_t n) {
     }
 
     coarse = move(coarse_new);
+}
+
+bool parse_int(const string& src, int& dst) {
+    const char* first = src.data();
+    const char* last = first + src.size();
+    auto [ptr, err] = from_chars(first, last, dst);
+
+    if (err == errc::invalid_argument || ptr != last) {
+        println("Not a valid number.");
+        return false;
+    }
+
+    if (err == errc::result_out_of_range) {
+        println("Definitely out of range.");
+        return false;
+    }
+
+    return true;
+}
+
+int choose_number(int min, int max) {
+    int choice;
+
+    while (true) {
+        print("Choice --> ");
+
+        string buf;
+        getline(cin, buf);
+
+        if (!parse_int(buf, choice)) continue;
+        
+        if (choice < min || choice > max) {
+            println("Out of range.");
+            continue;
+        }
+
+        break;
+    }
+
+    return choice;
 }
