@@ -25,10 +25,10 @@ struct HashTable {
     size_t count = 0;
 
     bool insert(string key);
-    bool exists(const string& key);
+    bool exists(const string& key) const;
     bool remove(const string& key);
     void resize(size_t n);
-    void print_100();
+    void print_100() const;
 };
 
 // Helper for parsing integers.
@@ -56,6 +56,8 @@ bool parse_int(const string& src, int& dst);
 //
 // The chosen number.
 int choose_number(int min, int max);
+
+void search_menu(const HashTable& table);
 
 // The `main` function
 //
@@ -106,28 +108,28 @@ int main(int argc, const char** argv) {
 
     int choice = 0;
 
-    while (choice != 2) {
+    while (choice != 3) {
         println(
             "===== Hash Tables II =====\n"
-            "[1] Display first 100"
-            // "[2] Search\n"
+            "[1] Display first 100\n"
+            "[2] Search"
             // "[3] Add\n"
             // "[4] Remove\n"
             // "[5] Modify\n"
             // "[6] Exit"
         );
 
-        choice = choose_number(1, 2);
+        choice = choose_number(1, 3);
 
         println();
 
         switch (choice) {
             case 1: println("Printing..."); strings.print_100(); break;
-            // case 2: search_menu(tree); break;
+            case 2: search_menu(strings); break;
             // case 3: add_menu(tree); break;
             // case 4: remove_menu(tree); break;
             // case 5: modify_menu(tree); break;
-            case 2: println("Exiting..."); break;
+            case 3: println("Exiting..."); break;
         }
 
         println();
@@ -168,18 +170,18 @@ bool HashTable::insert(string key) {
     }
 }
 
-bool HashTable::exists(const string& key) {
+bool HashTable::exists(const string& key) const {
     if (coarse.size() == 0) {
         return false;
     }
 
     size_t key_hash = hash<string>{}(key);
     size_t idx_broad = key_hash % coarse.size();
-    vector<KeyData>& fine = coarse[idx_broad];
+    const vector<KeyData>& fine = coarse[idx_broad];
 
     auto it_narrow = ranges::find_if(
         fine,
-        [&key](KeyData& p){
+        [&key](const KeyData& p){
             return key == p.key;
         }
     );
@@ -238,7 +240,7 @@ void HashTable::resize(size_t n) {
     coarse = move(coarse_new);
 }
 
-void HashTable::print_100() {
+void HashTable::print_100() const {
     if (coarse.size() == 0) {
         return;
     }
@@ -300,4 +302,21 @@ int choose_number(int min, int max) {
     }
 
     return choice;
+}
+
+void search_menu(const HashTable& table) {
+    println("SEARCH");
+
+    print("Key: ");
+
+    string buf;
+    getline(cin, buf);
+
+    println();
+
+    if (table.exists(buf)) {
+        println("Found.");
+    } else {
+        println("Not found.");
+    }
 }
