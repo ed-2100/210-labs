@@ -129,8 +129,8 @@ int main(int argc, const char** argv) {
             "[2] Search\n"
             "[3] Add\n"
             "[4] Remove\n"
-            "[5] Modify"
-            // "[6] Exit"
+            "[5] Modify\n"
+            "[6] Exit"
         );
 
         choice = choose_number(1, 6);
