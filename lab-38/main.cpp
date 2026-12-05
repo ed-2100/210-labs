@@ -133,7 +133,7 @@ int main(int argc, const char** argv) {
         println();
     }
 
-    return EXIT_SUCCESS;
+    return EXIT_SUCCESS; // :)
 }
 
 bool HashTable::insert(string key) {
