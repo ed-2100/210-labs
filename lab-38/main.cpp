@@ -1,5 +1,7 @@
 // COMSC-210 | Lab 38 | Edwin Burwell
 
+#include "hashtable.hpp"
+
 #include <cassert>
 #include <cstdlib>
 #include <filesystem>
@@ -8,73 +10,8 @@
 #include <print>
 #include <fstream>
 #include <utility>
-#include <vector>
 
 using namespace std;
-
-// The `KeyData` struct.
-//
-// Holds an entry and its metadata.
-struct KeyData {
-    string key;
-
-    // Pre-computed hash to reduce
-    // CPU cycles on resize.
-    size_t hash;
-};
-
-// The `HashTable` class.
-//
-// A custom data structure that's functionally equivalent to a hash set.
-class HashTable {
-private:
-    vector<vector<KeyData>> coarse = {};
-    size_t count = 0;
-
-    // Resizes the internal bucketing data structure.
-    //
-    // ### Arguments
-    //
-    //  - `n`: The number of buckets to resize to
-    void resize(size_t n);
-
-public:
-    // Inserts a key.
-    //
-    // ### Arguments
-    //
-    //  - `key`: The key to insert
-    //
-    // ### Returns
-    //
-    // True on successful insertion.
-    bool insert(string key);
-
-    // Checks for the existance of a given key.
-    //
-    // ### Arguments
-    //
-    //  - `key`: The key to search for
-    //
-    // ### Returns
-    //
-    // True if found.
-    bool exists(const string& key) const;
-
-    // Removes a key.
-    //
-    // ### Arguments
-    //
-    //  - `key`: The key to remove
-    //
-    // ### Returns
-    //
-    // True if successfully removed.
-    bool remove(const string& key);
-
-    // Prints the first 100 entries to `stdout`.
-    void print_100() const;
-};
 
 // Helper for parsing integers.
 //
@@ -133,7 +70,7 @@ void remove_menu(HashTable& table);
 //
 // Prompts the user to modify an entry in `table`.
 //
-//
+//  - `table`: The table to modify an entry in
 void modify_menu(HashTable& table);
 
 // The `main` function
@@ -213,132 +150,6 @@ int main(int argc, const char** argv) {
     }
 
     return EXIT_SUCCESS;
-}
-
-bool HashTable::insert(string key) {
-    if (count >= coarse.size()) {
-        resize(coarse.size() == 0 ? 1 : coarse.size() * 2);
-    }
-
-    size_t key_hash = hash<string>{}(key);
-    size_t idx_broad = key_hash % coarse.size();
-    vector<KeyData>& fine = coarse[idx_broad];
-
-    auto it_narrow = ranges::find_if(
-        fine,
-        [&key](KeyData& p){
-            return key == p.key;
-        }
-    );
-
-    if (it_narrow == fine.end()) {
-        // Doesn't exist.
-        fine.push_back(KeyData {
-            .key = move(key),
-            .hash = key_hash,
-        });
-
-        count += 1;
-
-        return true;
-    } else {
-        // Already exists.
-        return false;
-    }
-}
-
-bool HashTable::exists(const string& key) const {
-    if (coarse.size() == 0) {
-        return false;
-    }
-
-    size_t key_hash = hash<string>{}(key);
-    size_t idx_broad = key_hash % coarse.size();
-    const vector<KeyData>& fine = coarse[idx_broad];
-
-    auto it_narrow = ranges::find_if(
-        fine,
-        [&key](const KeyData& p){
-            return key == p.key;
-        }
-    );
-
-    if (it_narrow == fine.end()) {
-        // Doesn't exist.
-        return false;
-    } else {
-        // Exists.
-        return true;
-    }
-}
-
-bool HashTable::remove(const string& key) {
-    if (coarse.size() == 0) {
-        return false;
-    }
-
-    size_t key_hash = hash<string>{}(key);
-    size_t idx_broad = key_hash % coarse.size();
-    vector<KeyData>& fine = coarse[idx_broad];
-
-    auto it_narrow = ranges::find_if(
-        fine,
-        [&key](KeyData& p){
-            return key == p.key;
-        }
-    );
-
-    if (it_narrow == fine.end()) {
-        // Doesn't exist.
-        return false;
-    } else {
-        // Exists.
-        KeyData p = exchange(*it_narrow, move(fine.back()));
-
-        fine.pop_back();
-
-        count -= 1;
-
-        return true;
-    }
-}
-
-void HashTable::resize(size_t n) {
-    vector<vector<KeyData>> coarse_new;
-    coarse_new.resize(n);
-
-    for (vector<KeyData>& fine : coarse) {
-        for (KeyData& item : fine) {
-            size_t idx_broad = item.hash % coarse_new.size();
-            coarse_new[idx_broad].push_back(move(item));
-        }
-    }
-
-    coarse = move(coarse_new);
-}
-
-void HashTable::print_100() const {
-    if (coarse.size() == 0) {
-        return;
-    }
-
-    size_t coarse_idx = 0;
-    size_t fine_idx = 0;
-
-    for (size_t i = 0; i < 100; i++) {
-        while (fine_idx >= coarse[coarse_idx].size()) {
-            fine_idx = 0;
-            coarse_idx += 1;
-
-            if (coarse_idx >= coarse.size()) {
-                return;
-            }
-        }
-
-        println("{}", coarse[coarse_idx][fine_idx].key);
-
-        fine_idx += 1;
-    }
 }
 
 bool parse_int(const string& src, int& dst) {
