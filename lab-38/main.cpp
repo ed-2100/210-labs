@@ -60,6 +60,7 @@ int choose_number(int min, int max);
 void search_menu(const HashTable& table);
 void add_menu(HashTable& table);
 void remove_menu(HashTable& table);
+void modify_menu(HashTable& table);
 
 // The `main` function
 //
@@ -78,7 +79,7 @@ int main(int argc, const char** argv) {
     filesystem::path exe_dir = exe_path.parent_path();
     filesystem::path input_path = exe_dir / "lab-37-data-3.txt";
 
-    HashTable strings;
+    HashTable table;
 
     print("Reading file...");
 
@@ -91,7 +92,7 @@ int main(int argc, const char** argv) {
 
     string buf;
     while (getline(f, buf)) {
-        if (!strings.insert(buf)) {
+        if (!table.insert(buf)) {
             println("Warning: Found duplicate key: {}", buf);
         }
     }
@@ -110,28 +111,28 @@ int main(int argc, const char** argv) {
 
     int choice = 0;
 
-    while (choice != 5) {
+    while (choice != 6) {
         println(
             "===== Hash Tables II =====\n"
             "[1] Display first 100\n"
             "[2] Search\n"
             "[3] Add\n"
-            "[4] Remove"
-            // "[5] Modify\n"
+            "[4] Remove\n"
+            "[5] Modify"
             // "[6] Exit"
         );
 
-        choice = choose_number(1, 5);
+        choice = choose_number(1, 6);
 
         println();
 
         switch (choice) {
-            case 1: println("Printing..."); strings.print_100(); break;
-            case 2: search_menu(strings); break;
-            case 3: add_menu(strings); break;
-            case 4: remove_menu(strings); break;
-            // case 5: modify_menu(tree); break;
-            case 5: println("Exiting..."); break;
+            case 1: println("Printing..."); table.print_100(); break;
+            case 2: search_menu(table); break;
+            case 3: add_menu(table); break;
+            case 4: remove_menu(table); break;
+            case 5: modify_menu(table); break;
+            case 6: println("Exiting..."); break;
         }
 
         println();
@@ -355,4 +356,32 @@ void remove_menu(HashTable& table) {
     } else {
         println("Not found.");
     }
+}
+
+void modify_menu(HashTable& table) {
+    println("MODIFY");
+
+    print("Key: ");
+
+    string key_old;
+    getline(cin, key_old);
+
+    if (!table.exists(key_old)) {
+        println("\nNot found.");
+        return;
+    }
+
+    print("Replace with: ");
+
+    string key_new;
+    getline(cin, key_new);
+
+    if (table.exists(key_new)) {
+        println("\nAlready exists.");
+    }
+
+    table.remove(key_old);
+    table.insert(key_new);
+
+    println("\nDone.");
 }
