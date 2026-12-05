@@ -59,6 +59,7 @@ int choose_number(int min, int max);
 
 void search_menu(const HashTable& table);
 void add_menu(HashTable& table);
+void remove_menu(HashTable& table);
 
 // The `main` function
 //
@@ -120,7 +121,7 @@ int main(int argc, const char** argv) {
             // "[6] Exit"
         );
 
-        choice = choose_number(1, 4);
+        choice = choose_number(1, 5);
 
         println();
 
@@ -128,15 +129,15 @@ int main(int argc, const char** argv) {
             case 1: println("Printing..."); strings.print_100(); break;
             case 2: search_menu(strings); break;
             case 3: add_menu(strings); break;
-            // case 4: remove_menu(tree); break;
+            case 4: remove_menu(strings); break;
             // case 5: modify_menu(tree); break;
-            case 4: println("Exiting..."); break;
+            case 5: println("Exiting..."); break;
         }
 
         println();
     }
 
-    return EXIT_SUCCESS; // :)
+    return EXIT_SUCCESS;
 }
 
 bool HashTable::insert(string key) {
@@ -336,5 +337,22 @@ void add_menu(HashTable& table) {
         println("Added.");
     } else {
         println("Already exists.");
+    }
+}
+
+void remove_menu(HashTable& table) {
+    println("REMOVE");
+
+    print("Key: ");
+
+    string buf;
+    getline(cin, buf);
+
+    println();
+
+    if (table.remove(buf)) {
+        println("Removed.");
+    } else {
+        println("Not found.");
     }
 }
