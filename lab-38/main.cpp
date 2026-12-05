@@ -122,7 +122,7 @@ int main(int argc, const char** argv) {
         println();
 
         switch (choice) {
-            // case 1: display_menu()
+            case 1: strings.print_100(); break;
             // case 2: search_menu(tree); break;
             // case 3: add_menu(tree); break;
             // case 4: remove_menu(tree); break;
@@ -239,20 +239,28 @@ void HashTable::resize(size_t n) {
 }
 
 void HashTable::print_100() {
-    size_t remaining = 100;
-
     size_t coarse_idx = 0;
     size_t fine_idx = 0;
 
-    while (remaining > 0) {
-        if (coarse_idx >= coarse.size()) {
-            break;
+    println("Printing...");
+
+    if (coarse.size() == 0) {
+        return;
+    }
+
+    for (size_t i = 0; i < 100; i++) {
+        while (fine_idx >= coarse[coarse_idx].size()) {
+            fine_idx = 0;
+            coarse_idx += 1;
+
+            if (coarse_idx >= coarse.size()) {
+                return;
+            }
         }
 
-        
-        
+        println("{}: {}", i + 1, coarse[coarse_idx][fine_idx].key);
 
-        remaining -= 1;
+        fine_idx += 1;
     }
 }
 
