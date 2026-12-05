@@ -1,30 +1,39 @@
 // COMSC-210 | Lab 38 | Edwin Burwell
 
 #include <cassert>
-#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
-#include <list>
-#include <map>
-#include <ranges>
 #include <string>
-#include <string_view>
 #include <print>
 #include <fstream>
 #include <vector>
 
 using namespace std;
 
-// Sums all the integer ascii representations of the characters in `input`.
-//
-// ### Arguments
-//
-//  - `input`: The string to be summed.
-//
-// ### Returns
-//
-// A 64-bit signed integer representing the resulting sum.
-int64_t gen_hash_index(string_view input);
+struct PersonalInfo {
+    string name;
+    string age;
+    string favorite_color;
+    vector<string> inventory;
+};
+
+struct KVPair {
+    string key;
+
+    // Pre-computed hash to reduce
+    // CPU cycles on resize.
+    size_t hash;
+};
+
+struct HashMap {
+    vector<vector<KVPair>> coarse = {};
+    size_t count = 0;
+};
+
+bool hashmap_put(HashMap& map, string key);
+bool hashmap_get(HashMap& map, string key);
+bool hashmap_remove(HashMap& map, string key);
+void hashmap_resize(HashMap& map, size_t n);
 
 // The `main` function
 //
@@ -71,53 +80,105 @@ int main(int argc, const char** argv) {
 
     println(" Done");
 
-    int64_t sum = 0;
-
-    for (const auto& s : strings) {
-        sum += gen_hash_index(s);
-    }
-
-    println("The sum is {}, which is {}.", sum, sum == 69893419 ? "correct" : "incorrect");
-
-    map<int, list<string>> hash_table;
-
-    print("Inserting items into hash table...");
-
-    for (const auto& s : strings) {
-        auto hash = gen_hash_index(s);
-
-        auto it = hash_table.find(hash);
-
-        if (it == hash_table.end()) {
-            hash_table.insert_or_assign(hash, list{s});
-        } else {
-            auto it_l = ranges::find(it->second, s);
-
-            if (it_l == it->second.end()) {
-                it->second.push_back(s);
-            } else {
-                *it_l = s;
-            }
-        }
-    }
-
-    println(" Done.");
-
-    println("Printing first 100 entries...");
-
-    for (const auto& [a, b] : hash_table | ranges::views::take(100)) {
-        println("Key: {} Value: {}", a, b);
-    }
-
     return EXIT_SUCCESS; // :)
 }
 
-int64_t gen_hash_index(string_view input) {
-    int64_t sum = 0;
-
-    for (const char& c : input) {
-        sum += c;
+bool hashmap_put(HashMap& map, string key) {
+    if (map.count >= map.coarse.size()) {
+        size_t n = map.coarse.size() == 0 ? 1 : map.coarse.size();
+        hashmap_resize(map, n);
     }
 
-    return sum;
+    size_t key_hash = hash<string>{}(key);
+
+    size_t idx_broad = key_hash % map.coarse.size();
+
+    vector<KVPair>& fine = map.coarse[idx_broad];
+
+    auto it_narrow = find_if(
+        fine.begin(),
+        fine.end(),
+        [&key](KVPair& p){
+            return key == p.key;
+        }
+    );
+
+    if (it_narrow == fine.end()) { // Doesn't exist.
+        fine.push_back(KVPair {
+            .key = move(key),
+            .hash = key_hash,
+        });
+
+        map.count += 1;
+
+        return true;
+    } else { // Already exists.
+        return false;
+    }
+}
+
+bool hashmap_get(HashMap& map, string key) {
+    size_t key_hash = hash<string>{}(key);
+
+    size_t idx_broad = key_hash % map.coarse.size();
+
+    vector<KVPair>& fine = map.coarse[idx_broad];
+
+    auto it_narrow = find_if(
+        fine.begin(),
+        fine.end(),
+        [&key](KVPair& p){
+            return key == p.key;
+        }
+    );
+
+    if (it_narrow == fine.end()) { // Doesn't exist.
+        return false;
+    } else { // Exists.
+        return true;
+    }
+}
+
+bool hashmap_remove(HashMap& map, string key) {
+    size_t key_hash = hash<string>{}(key);
+
+    size_t idx_broad = key_hash % map.coarse.size();
+
+    vector<KVPair>& fine = map.coarse[idx_broad];
+
+    auto it_narrow = find_if(
+        fine.begin(),
+        fine.end(),
+        [&key](KVPair& p){
+            return key == p.key;
+        }
+    );
+
+    if (it_narrow == fine.end()) { // Doesn't exist.
+        return false;
+    } else { // Exists.
+        KVPair p = exchange(*it_narrow.base(), move(fine.back()));
+        
+        // I wish this function would just return
+        // the value of the thing it popped.
+        fine.pop_back();
+
+        map.count -= 1;
+        
+        return true;
+    }
+}
+
+void hashmap_resize(HashMap& map, size_t n) {
+    vector<vector<KVPair>> coarse_new;
+    coarse_new.resize(n);
+
+    for (auto&& fine : map.coarse) {
+        for (auto&& item : fine) {
+            size_t idx_broad = item.hash % coarse_new.size();
+            coarse_new[idx_broad].push_back(move(item));
+        }
+    }
+
+    map.coarse = move(coarse_new);
 }
