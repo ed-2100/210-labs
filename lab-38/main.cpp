@@ -23,8 +23,8 @@ struct HashTable {
     vector<vector<KeyData>> coarse = {};
     size_t count = 0;
 
-    bool put(string key);
-    bool get(string key);
+    bool insert(string key);
+    bool exists(string key);
     bool remove(string key);
     void resize(size_t n);
 };
@@ -77,16 +77,13 @@ int main(int argc, const char** argv) {
     return EXIT_SUCCESS; // :)
 }
 
-bool HashTable::put(string key) {
+bool HashTable::insert(string key) {
     if (count >= coarse.size()) {
-        size_t n = coarse.size() == 0 ? 1 : coarse.size();
-        resize(n);
+        resize(coarse.size() == 0 ? 1 : coarse.size() * 2);
     }
 
     size_t key_hash = hash<string>{}(key);
-
     size_t idx_broad = key_hash % coarse.size();
-
     vector<KeyData>& fine = coarse[idx_broad];
 
     auto it_narrow = ranges::find_if(
@@ -112,11 +109,13 @@ bool HashTable::put(string key) {
     }
 }
 
-bool HashTable::get(string key) {
+bool HashTable::exists(string key) {
+    if (coarse.size() == 0) {
+        return false;
+    }
+
     size_t key_hash = hash<string>{}(key);
-
     size_t idx_broad = key_hash % coarse.size();
-
     vector<KeyData>& fine = coarse[idx_broad];
 
     auto it_narrow = ranges::find_if(
@@ -136,10 +135,12 @@ bool HashTable::get(string key) {
 }
 
 bool HashTable::remove(string key) {
+    if (coarse.size() == 0) {
+        return false;
+    }
+
     size_t key_hash = hash<string>{}(key);
-
     size_t idx_broad = key_hash % coarse.size();
-
     vector<KeyData>& fine = coarse[idx_broad];
 
     auto it_narrow = ranges::find_if(
@@ -154,12 +155,12 @@ bool HashTable::remove(string key) {
         return false;
     } else {
         // Exists.
-        KeyData p = exchange(*it_narrow.base(), move(fine.back()));
-        
+        KeyData p = exchange(*it_narrow, move(fine.back()));
+
         fine.pop_back();
 
         count -= 1;
-        
+
         return true;
     }
 }
