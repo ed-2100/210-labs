@@ -110,13 +110,13 @@ int main(int argc, const char** argv) {
 
     int choice = 0;
 
-    while (choice != 4) {
+    while (choice != 5) {
         println(
             "===== Hash Tables II =====\n"
             "[1] Display first 100\n"
             "[2] Search\n"
-            "[3] Add"
-            // "[4] Remove\n"
+            "[3] Add\n"
+            "[4] Remove"
             // "[5] Modify\n"
             // "[6] Exit"
         );
