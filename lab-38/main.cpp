@@ -28,6 +28,7 @@ struct HashTable {
     bool exists(const string& key);
     bool remove(const string& key);
     void resize(size_t n);
+    void print_100();
 };
 
 // Helper for parsing integers.
@@ -73,7 +74,7 @@ int main(int argc, const char** argv) {
     filesystem::path exe_dir = exe_path.parent_path();
     filesystem::path input_path = exe_dir / "lab-37-data-3.txt";
 
-    vector<string> strings;
+    HashTable strings;
 
     print("Reading file...");
 
@@ -86,7 +87,9 @@ int main(int argc, const char** argv) {
 
     string buf;
     while (getline(f, buf)) {
-        strings.push_back(move(buf));
+        if (!strings.insert(buf)) {
+            println("Warning: Found duplicate key: {}", buf);
+        }
     }
 
     if (f.bad()) {
@@ -114,7 +117,7 @@ int main(int argc, const char** argv) {
             "[6] Exit"
         );
 
-        choice = choose_number(1, 5);
+        choice = choose_number(1, 6);
 
         println();
 
@@ -233,6 +236,24 @@ void HashTable::resize(size_t n) {
     }
 
     coarse = move(coarse_new);
+}
+
+void HashTable::print_100() {
+    size_t remaining = 100;
+
+    size_t coarse_idx = 0;
+    size_t fine_idx = 0;
+
+    while (remaining > 0) {
+        if (coarse_idx >= coarse.size()) {
+            break;
+        }
+
+        
+        
+
+        remaining -= 1;
+    }
 }
 
 bool parse_int(const string& src, int& dst) {
