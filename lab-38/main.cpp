@@ -58,6 +58,7 @@ bool parse_int(const string& src, int& dst);
 int choose_number(int min, int max);
 
 void search_menu(const HashTable& table);
+void add_menu(HashTable& table);
 
 // The `main` function
 //
@@ -108,28 +109,28 @@ int main(int argc, const char** argv) {
 
     int choice = 0;
 
-    while (choice != 3) {
+    while (choice != 4) {
         println(
             "===== Hash Tables II =====\n"
             "[1] Display first 100\n"
-            "[2] Search"
-            // "[3] Add\n"
+            "[2] Search\n"
+            "[3] Add"
             // "[4] Remove\n"
             // "[5] Modify\n"
             // "[6] Exit"
         );
 
-        choice = choose_number(1, 3);
+        choice = choose_number(1, 4);
 
         println();
 
         switch (choice) {
             case 1: println("Printing..."); strings.print_100(); break;
             case 2: search_menu(strings); break;
-            // case 3: add_menu(tree); break;
+            case 3: add_menu(strings); break;
             // case 4: remove_menu(tree); break;
             // case 5: modify_menu(tree); break;
-            case 3: println("Exiting..."); break;
+            case 4: println("Exiting..."); break;
         }
 
         println();
@@ -318,5 +319,22 @@ void search_menu(const HashTable& table) {
         println("Found.");
     } else {
         println("Not found.");
+    }
+}
+
+void add_menu(HashTable& table) {
+    println("ADD");
+
+    print("Key: ");
+
+    string buf;
+    getline(cin, buf);
+
+    println();
+
+    if (table.insert(move(buf))) {
+        println("Added.");
+    } else {
+        println("Already exists.");
     }
 }
