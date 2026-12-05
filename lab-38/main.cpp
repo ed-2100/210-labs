@@ -31,20 +31,48 @@ private:
     vector<vector<KeyData>> coarse = {};
     size_t count = 0;
 
-public:
-    // Inserts a key into the `HashTable`.
+    // Resizes the internal bucketing data structure.
     //
     // ### Arguments
     //
-    //  - `key`: The key to insert.
+    //  - `n`: The number of buckets to resize to
+    void resize(size_t n);
+
+public:
+    // Inserts a key.
+    //
+    // ### Arguments
+    //
+    //  - `key`: The key to insert
     //
     // ### Returns
     //
-    // A boolean value that is true when the 
+    // True on successful insertion.
     bool insert(string key);
+
+    // Checks for the existance of a given key.
+    //
+    // ### Arguments
+    //
+    //  - `key`: The key to search for
+    //
+    // ### Returns
+    //
+    // True if found.
     bool exists(const string& key) const;
+
+    // Removes a key.
+    //
+    // ### Arguments
+    //
+    //  - `key`: The key to remove
+    //
+    // ### Returns
+    //
+    // True if successfully removed.
     bool remove(const string& key);
-    void resize(size_t n);
+
+    // Prints the first 100 entries to `stdout`.
     void print_100() const;
 };
 
@@ -74,9 +102,38 @@ bool parse_int(const string& src, int& dst);
 // The chosen number.
 int choose_number(int min, int max);
 
+// The `SEARCH` menu
+//
+// Prompts the user to search for an entry in `table`.
+//
+// ### Arguments
+//
+//  - `table`: The table to search in
 void search_menu(const HashTable& table);
+
+// The `ADD` menu
+//
+// Prompts the user to add an entry to `table`.
+//
+// ### Arguments
+//
+//  - `table`: The table to add an entry to
 void add_menu(HashTable& table);
+
+// The `REMOVE` menu
+//
+// Prompts the user to remove an entry from `table`.
+//
+// ### Arguments
+//
+//  - `table`: The table to remove an entry from
 void remove_menu(HashTable& table);
+
+// The `MODIFY` menu
+//
+// Prompts the user to modify an entry in `table`.
+//
+//
 void modify_menu(HashTable& table);
 
 // The `main` function
