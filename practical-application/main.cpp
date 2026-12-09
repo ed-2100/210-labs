@@ -5,6 +5,7 @@
 #include <vector>
 #include <iostream>
 #include <print>
+#include <filesystem>
 
 using namespace std;
 
@@ -71,14 +72,50 @@ bool parse_int(const string& src, int& dst);
 int choose_number(int min, int max);
 
 int main(int argc, const char** argv) {
+    filesystem::path exe_path(argv[0]);
+    filesystem::path exe_dir = exe_path.parent_path();
+    filesystem::path input_path = exe_dir / "input.txt";
 
     // Features
-    // Create Ticket
-    // Modify Ticket
-    // Delete Ticket
+    // Display All
+    // Create
+    // Modify
+    //  - description
+    //  - subject
+    //  - status
+    // Delete
     // Get Highest-Priority Open Ticket
     // Get Ticket in Order of Opening
-    
+
+    int choice = 0;
+
+    while (choice != 6) {
+        println(
+            "===== Help Desk Ticket System =====\n"
+            "[1] Display All\n"
+            "[2] Create\n",
+            "[3] Modify\n",
+            "[4] Delete\n",
+            "[6] Exit"
+        );
+
+        choice = choose_number(1, 6);
+
+        println();
+
+        switch (choice) {
+            case 1: println("Printing..."); table.print_100(); break;
+            case 2: search_menu(table); break;
+            case 3: add_menu(table); break;
+            case 4: remove_menu(table); break;
+            case 5: modify_menu(table); break;
+            case 6: println("Exiting..."); break;
+        }
+
+        println();
+    }
+
+
     return EXIT_SUCCESS;
 }
 
