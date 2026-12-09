@@ -6,6 +6,7 @@
 #include <iostream>
 #include <print>
 #include <filesystem>
+#include <array>
 
 using namespace std;
 
@@ -86,12 +87,29 @@ int main() {
         "Potential Virus",
         "Projector Not Working",
         "Failing HDMI Cable",
-        "Cannot Login",
+        "Unable To Login",
         "Phishing Scam",
         "Unknown Error",
         "Website Blocked",
         "Computer Won't Boot",
-        ""
+        "Canvas Issue",
+        "Need Admin Priviledges",
+        "Permission Denied",
+        "Missing Files",
+        "Broken Screen",
+        "Laptop Won't Charge",
+        "Internet Not Accessible",
+        "Computer Keeps Crashing",
+        "Program Failed Successfully",
+        "Security Vulnerability"
+    };
+
+    array descriptions = {
+        "Hello, I'm writing to you in order to...",
+        "So I don't know what's going on, but...",
+        "For the past few days, my...",
+        "I can't seem to get it to...",
+        "Need to put in a work order.//"
     }
 
     for (size_t i = 0; i < 20; i++) {
@@ -101,7 +119,7 @@ int main() {
             Priority::Medium,
             "Broken Computer",
 
-        })
+        });
     }
 
     int choice = 0;
@@ -126,12 +144,12 @@ int main() {
         println();
 
         switch (choice) {
-            case 1: println("Printing..."); table.print_100(); break;
-            case 2: search_menu(table); break;
-            case 3: add_menu(table); break;
-            case 4: remove_menu(table); break;
-            case 5: modify_menu(table); break;
-            case 6: println("Exiting..."); break;
+            // case 1: println("Printing..."); table.print_100(); break;
+            // case 2: search_menu(table); break;
+            // case 3: add_menu(table); break;
+            // case 4: remove_menu(table); break;
+            // case 5: modify_menu(table); break;
+            // case 6: println("Exiting..."); break;
         }
 
         println();
