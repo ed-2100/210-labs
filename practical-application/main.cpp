@@ -1,4 +1,5 @@
-#include <chrono>
+// COMSC-210 | Labs 39 and 40 | Edwin Burwell
+
 #include <cstdint>
 #include <cstdlib>
 #include <random>
@@ -234,8 +235,6 @@ void Ticket::print() const {
 uint64_t TicketStore::create(TicketCreateInfo create_info) {
     uint64_t id = id_counter;
     id_counter += 1;
-
-    auto current_time = chrono::system_clock::now();
 
     tickets.push_back(Ticket {
         .id = id,
