@@ -1,6 +1,7 @@
 #include <chrono>
 #include <cstdint>
 #include <cstdlib>
+#include <random>
 #include <string>
 #include <vector>
 #include <iostream>
@@ -105,20 +106,31 @@ int main() {
     };
 
     array descriptions = {
-        "Hello, I'm writing to you in order to...",
-        "So I don't know what's going on, but...",
-        "For the past few days, my...",
-        "I can't seem to get it to...",
-        "Need to put in a work order.//"
-    }
+        "\"Hello, I'm writing to you in order to...",
+        "\"So I don't know what's going on, but...",
+        "\"For the past few days, my...",
+        "\"I can't seem to get it to...",
+        "Need to put in a work order...",
+        "Client reports that they've been...",
+        "Unsure if this is legit yet...",
+        "Need to triage...",
+        "Requires further approval...",
+        "Will take in for repairs...",
+    };
+
+    mt19937 gen(42);
+    uniform_int_distribution<size_t> dist_priority(0, 4);
+    uniform_int_distribution<size_t> dist_subjects(0, subjects.size() - 1);
+    uniform_int_distribution<size_t> dist_descriptions(0, descriptions.size() - 1);
+
 
     for (size_t i = 0; i < 20; i++) {
 
         db.insert(Ticket {
             0,
-            Priority::Medium,
-            "Broken Computer",
-
+            static_cast<Priority>(dist_priority(gen)),
+            subjects[dist_subjects(gen)],
+            descriptions[dist_descriptions(gen)]
         });
     }
 
