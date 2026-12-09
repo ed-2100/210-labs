@@ -129,32 +129,29 @@ int main() {
 
     int choice = 0;
 
-    while (choice != 6) {
+    while (choice != 10) {
         println(
             "===== Help Desk Ticket System =====\n"
             "[1]  Display All\n"
-            "[2]  Create\n",
-            "[3]  Delete\n",
-            "[4]  Open\n",
-            "[5]  Close\n",
-            "[6]  Edit description\n",
-            "[7]  Edit subject\n",
-            "[8]  Get Highest-Priority Open\n",
-            "[9]  Get Ticket in Order of Opening\n",
+            "[2]  Create\n"
+            "[3]  Delete\n"
+            "[4]  Open\n"
+            "[5]  Close\n"
+            "[6]  Edit description\n"
+            "[7]  Edit subject\n"
+            "[8]  Get Highest-Priority Open\n"
+            "[9]  Get Ticket in Order of Opening\n"
             "[10] Exit"
         );
 
-        choice = choose_number(1, 6);
+        choice = choose_number(1, 10);
 
         println();
 
         switch (choice) {
-            // case 1: println("Printing..."); table.print_100(); break;
-            // case 2: search_menu(table); break;
-            // case 3: add_menu(table); break;
-            // case 4: remove_menu(table); break;
-            // case 5: modify_menu(table); break;
-            // case 6: println("Exiting..."); break;
+            case 1: println("Printing..."); db.print(); break;
+            case 2 ... 9: println("coming soon"); break;
+            case 10: println("Exiting..."); break;
         }
 
         println();
@@ -183,22 +180,32 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
 }
 
 void TicketStore::print() {
-    // Ticket {}\n
-    // Priority: Medium
-    // 
+    array priorities = {
+        "Very Low",
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+    };
+
+    array statuses = {
+        "Closed",
+        "Open"
+    };
 
     for (const Ticket& ticket : tickets) {
+
         println(
-            "Ticket {}\n"
+            "Ticket {}:\n"
             "    Priority: {}\n"
             "    Subject: {}\n"
             "    Description: {}\n"
             "    Status: {}",
             ticket.id,
-            ticket.priority,
+            priorities[static_cast<size_t>(ticket.priority)],
             ticket.subject,
             ticket.description,
-            ticket.status
+            statuses[static_cast<size_t>(ticket.status)]
         );
     }
 }

@@ -1,1 +1,1 @@
-add_executable(project-practical-application main.cpp)
+add_executable(practical-application main.cpp)
