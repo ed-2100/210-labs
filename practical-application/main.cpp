@@ -35,10 +35,19 @@ struct Ticket {
     uint64_t generation;
 };
 
+struct TicketCreateInfo {
+    Priority priority;
+    string subject;
+    string description;
+    Status status;
+};
+
 struct TicketStore {
     vector<Ticket> tickets;
+    uint64_t id_counter;
 
-    void create(Ticket ticket);
+    void load_ticket(Ticket ticket);
+    uint64_t create(TicketCreateInfo create_info);
 };
 
 // Helper for parsing integers.
@@ -105,16 +114,26 @@ int main() {
     return EXIT_SUCCESS;
 }
 
-void TicketStore::insert(Ticket ticket) {
-    auto it = ranges::find_if(tickets, [&](const Ticket& t) {
-        return t.id == ticket.id;
+void TicketStore::load_ticket(Ticket ticket);
+
+uint64_t TicketStore::create(TicketCreateInfo create_info) {
+    uint64_t id = id_counter;
+    id_counter += 1;
+
+    auto current_time = chrono::system_clock::now();
+
+    tickets.push_back(Ticket {
+        .id = id,
+        .priority = create_info.priority,
+        .subject = create_info.subject,
+        .description = create_info.description,
+        .status = create_info.status,
+        .created = current_time,
+        .modified = current_time,
+        .generation = 0
     });
 
-    if (it != tickets.end()) {
-        *it = ticket;
-    } else {
-        tickets.push_back(ticket);
-    }
+    return id;
 }
 
 bool parse_int(const string& src, int& dst) {
