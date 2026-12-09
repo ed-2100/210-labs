@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <string>
+#include <vector>
 
 using namespace std;
 
@@ -31,9 +32,15 @@ struct Ticket {
 };
 
 class TicketSystem {
-    
+private:
+    vector<Ticket> tickets;
+
+public:
+    uint64_t create_ticket(Ticket ticket);
 };
 
 int main(int argc, const char** argv) {
     return EXIT_SUCCESS;
 }
+
+
