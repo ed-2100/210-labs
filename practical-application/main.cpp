@@ -6,7 +6,6 @@
 #include <vector>
 #include <iostream>
 #include <print>
-#include <filesystem>
 #include <array>
 
 using namespace std;
@@ -117,13 +116,14 @@ int main() {
 
     mt19937 gen(42);
     uniform_int_distribution<size_t> dist_priority(0, 4);
+    uniform_int_distribution<size_t> dist_subjects(0, subjects.size() - 1);
     uniform_int_distribution<size_t> dist_descriptions(0, descriptions.size() - 1);
     uniform_int_distribution<size_t> dist_status(0, 1);
 
     for (size_t i = 0; i < 20; i++) {
         db.create(TicketCreateInfo {
             static_cast<Priority>(dist_priority(gen)),
-            subjects[i],
+            subjects[dist_subjects(gen)],
             descriptions[dist_descriptions(gen)],
             static_cast<Status>(dist_status(gen))
         });
