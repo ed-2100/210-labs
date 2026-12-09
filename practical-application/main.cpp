@@ -31,16 +31,18 @@ struct Ticket {
     Time modified;
 };
 
-class TicketSystem {
-private:
-    vector<Ticket> tickets;
+struct TicketCreateInfo {
+    Priority priority;
+    string subject;
+    string description;
+};
 
-public:
-    uint64_t create_ticket(Ticket ticket);
+struct TicketStore {
+    vector<Ticket> tickets;
 };
 
 int main(int argc, const char** argv) {
+
+    
     return EXIT_SUCCESS;
 }
-
-
