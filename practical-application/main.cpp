@@ -11,8 +11,6 @@
 
 using namespace std;
 
-using Time = chrono::system_clock::time_point;
-
 enum class Priority {
     VeryLow,
     Low,
@@ -32,8 +30,6 @@ struct Ticket {
     string subject;
     string description;
     Status status;
-    Time created;
-    Time modified;
     uint64_t generation;
 };
 
@@ -120,17 +116,18 @@ int main() {
 
     mt19937 gen(42);
     uniform_int_distribution<size_t> dist_priority(0, 4);
-    uniform_int_distribution<size_t> dist_subjects(0, subjects.size() - 1);
     uniform_int_distribution<size_t> dist_descriptions(0, descriptions.size() - 1);
 
+    
 
     for (size_t i = 0; i < 20; i++) {
 
         db.insert(Ticket {
             0,
             static_cast<Priority>(dist_priority(gen)),
-            subjects[dist_subjects(gen)],
+            subjects[i],
             descriptions[dist_descriptions(gen)]
+
         });
     }
 
@@ -187,8 +184,6 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
         .subject = create_info.subject,
         .description = create_info.description,
         .status = create_info.status,
-        .created = current_time,
-        .modified = current_time,
         .generation = 0
     });
 
