@@ -35,14 +35,10 @@ struct Ticket {
     uint64_t generation;
 };
 
-struct TicketCreateInfo {
-    Priority priority;
-    string subject;
-    string description;
-};
-
 struct TicketStore {
     vector<Ticket> tickets;
+
+    void insert(Ticket ticket);
 };
 
 // Helper for parsing integers.
@@ -71,11 +67,7 @@ bool parse_int(const string& src, int& dst);
 // The chosen number.
 int choose_number(int min, int max);
 
-int main(int argc, const char** argv) {
-    filesystem::path exe_path(argv[0]);
-    filesystem::path exe_dir = exe_path.parent_path();
-    filesystem::path input_path = exe_dir / "input.txt";
-
+int main() {
     // Features
     // Display All
     // Create
@@ -117,6 +109,18 @@ int main(int argc, const char** argv) {
 
 
     return EXIT_SUCCESS;
+}
+
+void TicketStore::insert(Ticket ticket) {
+    auto it = ranges::find_if(tickets, [&](const Ticket& t) {
+        return t.id == ticket.id;
+    });
+
+    if (it != tickets.end()) {
+        *it = ticket;
+    } else {
+        tickets.push_back(ticket);
+    }
 }
 
 bool parse_int(const string& src, int& dst) {
