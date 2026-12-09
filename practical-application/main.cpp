@@ -1,6 +1,11 @@
+#include <chrono>
 #include <cstdint>
+#include <cstdlib>
+#include <string>
 
+using namespace std;
 
+using Time = chrono::system_clock::time_point;
 
 enum class Priority {
     VeryLow,
@@ -10,8 +15,25 @@ enum class Priority {
     Critical
 };
 
+enum class Status {
+    Closed,
+    Open
+};
+
 struct Ticket {
     uint64_t id;
     Priority priority;
+    string subject;
+    string description;
+    Status status;
+    Time created;
+    Time modified;
+};
+
+class TicketSystem {
     
 };
+
+int main(int argc, const char** argv) {
+    return EXIT_SUCCESS;
+}
