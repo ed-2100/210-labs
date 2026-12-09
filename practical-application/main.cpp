@@ -38,7 +38,7 @@ struct Ticket {
 struct TicketStore {
     vector<Ticket> tickets;
 
-    void insert(Ticket ticket);
+    void create(Ticket ticket);
 };
 
 // Helper for parsing integers.
@@ -68,27 +68,21 @@ bool parse_int(const string& src, int& dst);
 int choose_number(int min, int max);
 
 int main() {
-    // Features
-    // Display All
-    // Create
-    // Modify
-    //  - description
-    //  - subject
-    //  - status
-    // Delete
-    // Get Highest-Priority Open Ticket
-    // Get Ticket in Order of Opening
-
     int choice = 0;
 
     while (choice != 6) {
         println(
             "===== Help Desk Ticket System =====\n"
-            "[1] Display All\n"
-            "[2] Create\n",
-            "[3] Modify\n",
-            "[4] Delete\n",
-            "[6] Exit"
+            "[1]  Display All\n"
+            "[2]  Create\n",
+            "[3]  Delete\n",
+            "[4]  Open\n",
+            "[5]  Close\n",
+            "[6]  Edit description\n",
+            "[7]  Edit subject\n",
+            "[8]  Get Highest-Priority Open\n",
+            "[9]  Get Ticket in Order of Opening\n",
+            "[10] Exit"
         );
 
         choice = choose_number(1, 6);
