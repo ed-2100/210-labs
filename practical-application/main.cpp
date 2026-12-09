@@ -10,6 +10,9 @@
 
 using namespace std;
 
+// The `Priority` enum.
+//
+// Represents the priority of a `Ticket`.
 enum class Priority {
     VeryLow,
     Low,
@@ -18,11 +21,17 @@ enum class Priority {
     Critical
 };
 
+// The `Status` enum.
+//
+// Represents the status of a `Ticket`.
 enum class Status {
     Closed,
     Open
 };
 
+// The `Ticket` struct.
+//
+// Holds all info on a given ticket.
 struct Ticket {
     uint64_t id;
     Priority priority;
@@ -30,9 +39,13 @@ struct Ticket {
     string description;
     Status status;
 
+    // Prints the `Ticket` to `stdout`.
     void print() const;
 };
 
+// The `TicketCreateInfo` struct.
+//
+// Acts as a proxy for creating `Ticket`s in the `TicketStore`.
 struct TicketCreateInfo {
     Priority priority;
     string subject;
@@ -40,15 +53,27 @@ struct TicketCreateInfo {
     Status status;
 };
 
-struct TicketStore {
+// The `TicketStore` class.
+//
+// Stores and manages `Tickets`.
+class TicketStore {
+private:
     vector<Ticket> tickets;
     uint64_t id_counter = 1;
 
+public:
     // Creates a new `Ticket`
     //
-    // ##
+    // ### Arguments
+    //
+    // - `create_info`: The metadata to create the ticket with
+    //
+    // ### Returns
+    //
+    // The ticket ID
     uint64_t create(TicketCreateInfo create_info);
 
+    // Displays all `Ticket`s.
     void display_tickets() const;
 };
 
@@ -78,6 +103,18 @@ bool parse_int(const string& src, int& dst);
 // The chosen number.
 int choose_number(int min, int max);
 
+// The `main` function
+//
+// Implements a custom help desk ticket manager.
+//
+// ### Arguments
+//
+// - `argc`: The length of `argv`.
+// - `argv`: The arguments passed to the program.
+//
+// ### Returns
+//
+// A signed integer value, where `0` means success.
 int main() {
     TicketStore db;
 
