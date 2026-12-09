@@ -48,6 +48,7 @@ struct TicketStore {
 
     void load_ticket(Ticket ticket);
     uint64_t create(TicketCreateInfo create_info);
+    void print();
 };
 
 // Helper for parsing integers.
@@ -77,6 +78,15 @@ bool parse_int(const string& src, int& dst);
 int choose_number(int min, int max);
 
 int main() {
+    TicketStore db;
+
+    db.create(TicketCreateInfo {
+        Priority::Critical,
+        "Broken Computer",
+        "Customer's computer no longer functions as expected.",
+        Status::Open,
+    });
+
     int choice = 0;
 
     while (choice != 6) {
@@ -114,7 +124,9 @@ int main() {
     return EXIT_SUCCESS;
 }
 
-void TicketStore::load_ticket(Ticket ticket);
+void TicketStore::load_ticket(Ticket ticket) {
+    tickets.push_back(ticket);
+}
 
 uint64_t TicketStore::create(TicketCreateInfo create_info) {
     uint64_t id = id_counter;
