@@ -29,7 +29,6 @@ struct Ticket {
     string subject;
     string description;
     Status status;
-    uint64_t generation;
 
     void print() const;
 };
@@ -45,7 +44,11 @@ struct TicketStore {
     vector<Ticket> tickets;
     uint64_t id_counter = 1;
 
+    // Creates a new `Ticket`
+    //
+    // ##
     uint64_t create(TicketCreateInfo create_info);
+
     void display_tickets() const;
 };
 
@@ -202,8 +205,7 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
         .priority = create_info.priority,
         .subject = create_info.subject,
         .description = create_info.description,
-        .status = create_info.status,
-        .generation = 0
+        .status = create_info.status
     });
 
     return id;
