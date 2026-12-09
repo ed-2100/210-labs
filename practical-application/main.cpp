@@ -31,6 +31,8 @@ struct Ticket {
     string description;
     Status status;
     uint64_t generation;
+
+    void print() const;
 };
 
 struct TicketCreateInfo {
@@ -45,7 +47,7 @@ struct TicketStore {
     uint64_t id_counter = 1;
 
     uint64_t create(TicketCreateInfo create_info);
-    void print();
+    void display_tickets() const;
 };
 
 // Helper for parsing integers.
@@ -101,10 +103,10 @@ int main() {
     };
 
     array descriptions = {
-        "\"Hello, I'm writing to you in order to...",
-        "\"So I don't know what's going on, but...",
-        "\"For the past few days, my...",
-        "\"I can't seem to get it to...",
+        "Seems to stem from...",
+        "So I don't know what's going on, but...",
+        "For the past few days, their...",
+        "I can't seem to get it to...",
         "Need to put in a work order...",
         "Client reports that they've been...",
         "Unsure if this is legit yet...",
@@ -149,7 +151,7 @@ int main() {
         println();
 
         switch (choice) {
-            case 1: println("Printing..."); db.print(); break;
+            case 1: println("Printing..."); db.display_tickets(); break;
             case 2 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
@@ -159,6 +161,34 @@ int main() {
 
 
     return EXIT_SUCCESS;
+}
+
+void Ticket::print() const {
+    array priorities = {
+        "Very Low",
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+    };
+
+    array statuses = {
+        "Closed",
+        "Open"
+    };
+
+    println(
+        "Ticket {}:\n"
+        "    Priority: {}\n"
+        "    Subject: {}\n"
+        "    Description: {}\n"
+        "    Status: {}",
+        id,
+        priorities[static_cast<size_t>(priority)],
+        subject,
+        description,
+        statuses[static_cast<size_t>(status)]
+    );
 }
 
 uint64_t TicketStore::create(TicketCreateInfo create_info) {
@@ -179,34 +209,10 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
     return id;
 }
 
-void TicketStore::print() {
-    array priorities = {
-        "Very Low",
-        "Low",
-        "Medium",
-        "High",
-        "Critical"
-    };
-
-    array statuses = {
-        "Closed",
-        "Open"
-    };
-
+void TicketStore::display_tickets() const {
     for (const Ticket& ticket : tickets) {
-
-        println(
-            "Ticket {}:\n"
-            "    Priority: {}\n"
-            "    Subject: {}\n"
-            "    Description: {}\n"
-            "    Status: {}",
-            ticket.id,
-            priorities[static_cast<size_t>(ticket.priority)],
-            ticket.subject,
-            ticket.description,
-            statuses[static_cast<size_t>(ticket.status)]
-        );
+        println();
+        ticket.print();
     }
 }
 
