@@ -42,9 +42,8 @@ struct TicketCreateInfo {
 
 struct TicketStore {
     vector<Ticket> tickets;
-    uint64_t id_counter;
+    uint64_t id_counter = 1;
 
-    void insert(Ticket ticket);
     uint64_t create(TicketCreateInfo create_info);
     void print();
 };
@@ -117,17 +116,14 @@ int main() {
     mt19937 gen(42);
     uniform_int_distribution<size_t> dist_priority(0, 4);
     uniform_int_distribution<size_t> dist_descriptions(0, descriptions.size() - 1);
-
-    
+    uniform_int_distribution<size_t> dist_status(0, 1);
 
     for (size_t i = 0; i < 20; i++) {
-
-        db.insert(Ticket {
-            0,
+        db.create(TicketCreateInfo {
             static_cast<Priority>(dist_priority(gen)),
             subjects[i],
-            descriptions[dist_descriptions(gen)]
-
+            descriptions[dist_descriptions(gen)],
+            static_cast<Status>(dist_status(gen))
         });
     }
 
@@ -168,10 +164,6 @@ int main() {
     return EXIT_SUCCESS;
 }
 
-void TicketStore::insert(Ticket ticket) {
-    tickets.push_back(ticket);
-}
-
 uint64_t TicketStore::create(TicketCreateInfo create_info) {
     uint64_t id = id_counter;
     id_counter += 1;
@@ -188,6 +180,27 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
     });
 
     return id;
+}
+
+void TicketStore::print() {
+    // Ticket {}\n
+    // Priority: Medium
+    // 
+
+    for (const Ticket& ticket : tickets) {
+        println(
+            "Ticket {}\n"
+            "    Priority: {}\n"
+            "    Subject: {}\n"
+            "    Description: {}\n"
+            "    Status: {}",
+            ticket.id,
+            ticket.priority,
+            ticket.subject,
+            ticket.description,
+            ticket.status
+        );
+    }
 }
 
 bool parse_int(const string& src, int& dst) {
