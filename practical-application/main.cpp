@@ -46,7 +46,7 @@ struct TicketStore {
     vector<Ticket> tickets;
     uint64_t id_counter;
 
-    void load_ticket(Ticket ticket);
+    void insert(Ticket ticket);
     uint64_t create(TicketCreateInfo create_info);
     void print();
 };
@@ -80,12 +80,29 @@ int choose_number(int min, int max);
 int main() {
     TicketStore db;
 
-    db.create(TicketCreateInfo {
-        Priority::Critical,
+    array subjects = {
         "Broken Computer",
-        "Customer's computer no longer functions as expected.",
-        Status::Open,
-    });
+        "No Wifi",
+        "Potential Virus",
+        "Projector Not Working",
+        "Failing HDMI Cable",
+        "Cannot Login",
+        "Phishing Scam",
+        "Unknown Error",
+        "Website Blocked",
+        "Computer Won't Boot",
+        ""
+    }
+
+    for (size_t i = 0; i < 20; i++) {
+
+        db.insert(Ticket {
+            0,
+            Priority::Medium,
+            "Broken Computer",
+
+        })
+    }
 
     int choice = 0;
 
@@ -124,7 +141,7 @@ int main() {
     return EXIT_SUCCESS;
 }
 
-void TicketStore::load_ticket(Ticket ticket) {
+void TicketStore::insert(Ticket ticket) {
     tickets.push_back(ticket);
 }
 
