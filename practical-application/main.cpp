@@ -98,6 +98,13 @@ void menu_queue(TicketStore& db);
 //  - `db`: The `TicketStore` to operate on.
 void menu_pqueue(TicketStore& db);
 
+// Prompts the user for an ID and displays its associated ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
+void menu_display_single(TicketStore& db);
+
 // Prompts the user to choose a priority.
 //
 // ### Returns
@@ -192,7 +199,8 @@ int main() {
             "[7]  Edit Priority\n"
             "[8]  Get Newly-Opened Ticket in Order of Priority\n"
             "[9]  Get Newly-Opened Ticket in Order of Opening\n"
-            "[10] Exit"
+            "[10] Display Ticket\n"
+            "[11] Exit"
         );
 
         choice = choose_number(1, 10);
@@ -200,16 +208,17 @@ int main() {
         println();
 
         switch (choice) {
-            case 1: println("Printing..."); db.display_tickets(); break;
+            case 1: println("Printing..."); db.display_all(); break;
             case 2: menu_create(db); break;
             case 3: menu_remove(db); break;
             case 4: menu_status(db); break;
             case 5: menu_description(db); break;
             case 6: menu_subject(db); break;
             case 7: menu_priority(db); break;
-            case 8: println("coming soon"); break;
+            case 8: menu_pqueue(db); break;
             case 9: menu_queue(db); break;
-            case 10: println("Exiting..."); break;
+            case 10: menu_display_single(db); break;
+            case 11: println("Exiting..."); break;
         }
 
         println();
@@ -389,7 +398,7 @@ void menu_subject(TicketStore& db) {
 }
 
 void menu_queue(TicketStore& db) {
-    println("TAKE FROM QUEUE");
+    println("TAKE REGULAR");
 
     uint64_t id;
     if (!db.pop_queue(id)) {
@@ -401,7 +410,7 @@ void menu_queue(TicketStore& db) {
 }
 
 void menu_pqueue(TicketStore& db) {
-    println("TAKE FROM PRIORITY QUEUE");
+    println("TAKE PRIORITY");
 
     uint64_t id;
     if (!db.pop_pqueue(id)) {
@@ -410,6 +419,10 @@ void menu_pqueue(TicketStore& db) {
     }
 
     println("\nFound ticket: {}", id);
+}
+
+void menu_display_single(TicketStore& db) {
+    
 }
 
 Priority choose_priority() {

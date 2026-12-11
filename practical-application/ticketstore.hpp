@@ -145,8 +145,20 @@ public:
     // A boolean value, where true means a ticket was successfully popped.
     bool pop_pqueue(uint64_t& id);
 
-    // Displays all `Ticket`s.
-    void display_tickets() const;
+    // Displays all tickets.
+    void display_all() const;
+
+    // Displays the specified ticket.
+    //
+    // ### Arguments
+    //
+    //  - `id`: The ID of the ticket to display.
+    //
+    // ### Returns
+    //
+    // A boolean value, where true means the
+    // ticket was successfully displayed.
+    bool display_ticket(uint64_t id) const; 
 
     // Checks if a ticket exists.
     //

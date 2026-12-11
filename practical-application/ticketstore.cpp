@@ -2,6 +2,7 @@
 
 #include "ticketstore.hpp"
 
+#include <cstdint>
 #include <print>
 
 using namespace std;
@@ -168,11 +169,25 @@ bool TicketStore::set_priority(uint64_t id, Priority priority) {
     return true;
 }
 
-void TicketStore::display_tickets() const {
+void TicketStore::display_all() const {
     for (const Ticket& ticket : tickets) {
         println();
         ticket.print();
     }
+}
+
+bool TicketStore::display_ticket(uint64_t id) const {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    const Ticket& ticket = tickets[it->second];
+
+    ticket.print();
+
+    return true;
 }
 
 bool TicketStore::exists(uint64_t id) const {
