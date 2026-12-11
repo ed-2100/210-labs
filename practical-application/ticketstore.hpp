@@ -98,7 +98,7 @@ private:
 
     std::unordered_map<uint64_t, size_t> id_map;
     std::queue<QueueEvent> open_queue;
-    std::priority_queue<PriorityQueueEvent> open_priority;
+    std::priority_queue<PriorityQueueEvent> open_pqueue;
 
 public:
     // Creates a new `Ticket`
@@ -133,6 +133,17 @@ public:
     //
     // A boolean value, where true means a ticket was successfully popped.
     bool pop_queue(uint64_t& id);
+
+    // Takes a ticket in order of priority off the priority queue.
+    //
+    // ### Arguments
+    //
+    //  - `id`: A destination to store the id, if present.
+    //
+    // ### Returns
+    //
+    // A boolean value, where true means a ticket was successfully popped.
+    bool pop_pqueue(uint64_t& id);
 
     // Displays all `Ticket`s.
     void display_tickets() const;

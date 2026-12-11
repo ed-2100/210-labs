@@ -65,7 +65,7 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
             .generation = 0
         });
 
-        open_priority.push(PriorityQueueEvent {
+        open_pqueue.push(PriorityQueueEvent {
             .id = id,
             .generation = 0,
             .priority = create_info.priority
@@ -113,7 +113,7 @@ bool TicketStore::set_status(uint64_t id, Status status) {
             .generation = ticket.generation
         });
 
-        open_priority.push(PriorityQueueEvent {
+        open_pqueue.push(PriorityQueueEvent {
             .id = id,
             .generation = ticket.generation,
             .priority = ticket.priority
@@ -240,6 +240,34 @@ bool TicketStore::pop_queue(uint64_t& id) {
         QueueEvent event = open_queue.front();
 
         open_queue.pop();
+
+        auto it = id_map.find(event.id);
+
+        if (it == id_map.end()) {
+            continue;
+        }
+
+        Ticket& ticket = tickets[it->second];
+
+        if (ticket.generation != event.generation) {
+            continue;
+        }
+
+        ticket.generation += 1;
+
+        id = event.id;
+
+        return true;
+    }
+
+    return false;
+}
+
+bool TicketStore::pop_pqueue(uint64_t& id) {
+    while (!open_pqueue.empty()) {
+        PriorityQueueEvent event = open_pqueue.top();
+
+        open_pqueue.pop();
 
         auto it = id_map.find(event.id);
 

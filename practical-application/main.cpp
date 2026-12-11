@@ -90,7 +90,8 @@ void menu_priority(TicketStore& db);
 //  - `db`: The `TicketStore` to operate on.
 void menu_queue(TicketStore& db);
 
-// 
+// Takes a ticket off the priority queue and
+// gives its ID to the user.
 //
 // ### Arguments
 //
@@ -189,8 +190,8 @@ int main() {
             "[5]  Edit Description\n"
             "[6]  Edit Subject\n"
             "[7]  Edit Priority\n"
-            "[8]  Get Highest-Priority Open Ticket\n"
-            "[9]  Get Ticket in Order of Opening\n"
+            "[8]  Get Newly-Opened Ticket in Order of Priority\n"
+            "[9]  Get Newly-Opened Ticket in Order of Opening\n"
             "[10] Exit"
         );
 
@@ -260,7 +261,7 @@ int choose_number(int min, int max, string_view prompt) {
 }
 
 void menu_create(TicketStore& db) {
-    println("CREATE");
+    println("CREATE TICKET");
 
     print("Subject: ");
 
@@ -287,7 +288,7 @@ void menu_create(TicketStore& db) {
 }
 
 void menu_remove(TicketStore& db) {
-    println("DELETE");
+    println("DELETE TICKET");
 
     int choice = choose_number(1, INT_MAX, "ID: ");
 
@@ -299,7 +300,7 @@ void menu_remove(TicketStore& db) {
 }
 
 void menu_status(TicketStore& db) {
-    println("OPEN");
+    println("EDIT STATUS");
 
     int id = choose_number(1, INT_MAX, "ID: ");
 
@@ -320,7 +321,7 @@ void menu_status(TicketStore& db) {
 }
 
 void menu_description(TicketStore& db) {
-    println("DESCRIPTION");
+    println("EDIT DESCRIPTION");
 
     int id = choose_number(1, INT_MAX, "ID: ");
 
@@ -343,7 +344,7 @@ void menu_description(TicketStore& db) {
 }
 
 void menu_priority(TicketStore& db) {
-    println("PRIORITY");
+    println("EDIT PRIORITY");
 
     int id = choose_number(1, INT_MAX, "ID: ");
 
@@ -365,7 +366,7 @@ void menu_priority(TicketStore& db) {
 }
 
 void menu_subject(TicketStore& db) {
-    println("SUBJECT");
+    println("EDIT SUBJECT");
 
     int id = choose_number(1, INT_MAX, "ID: ");
 
@@ -388,10 +389,22 @@ void menu_subject(TicketStore& db) {
 }
 
 void menu_queue(TicketStore& db) {
-    println("QUEUE");
+    println("TAKE FROM QUEUE");
 
     uint64_t id;
     if (!db.pop_queue(id)) {
+        println("\nNo pending newly-opened tickets.");
+        return;
+    }
+
+    println("\nFound ticket: {}", id);
+}
+
+void menu_pqueue(TicketStore& db) {
+    println("TAKE FROM PRIORITY QUEUE");
+
+    uint64_t id;
+    if (!db.pop_pqueue(id)) {
         println("\nNo pending newly-opened tickets.");
         return;
     }
