@@ -180,7 +180,7 @@ int main() {
             "[4]  Edit Status\n"
             "[5]  Edit Description\n"
             "[6]  Edit Subject\n"
-            "[7]  Edit priority\n"
+            "[7]  Edit Priority\n"
             "[8]  Get Highest-Priority Open Ticket\n"
             "[9]  Get Ticket in Order of Opening\n"
             "[10] Exit"
@@ -353,7 +353,7 @@ void menu_priority(TicketStore& db) {
 
     db.set_priority(id, priority);
 
-    println("\nChanged priority to: {}", priority_to_string(buf));
+    println("\nChanged priority to: {}", priority_to_string(priority));
 }
 
 void menu_subject(TicketStore& db) {
@@ -376,7 +376,7 @@ void menu_subject(TicketStore& db) {
 
     db.set_subject(id, subject);
 
-    println("\n Done.");
+    println("\nChanged subject to: {}", subject);
 }
 
 void menu_queue(TicketStore& db) {
