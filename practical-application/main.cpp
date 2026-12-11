@@ -97,6 +97,9 @@ public:
 
     // Displays all `Ticket`s.
     void display_tickets() const;
+
+    bool exists(uint64_t id) const;
+    bool get_description(uint64_t id, string& buf) const;
 };
 
 // Helper for parsing integers.
@@ -129,6 +132,7 @@ void menu_create(TicketStore& db);
 void menu_remove(TicketStore& db);
 void menu_open(TicketStore& db);
 void menu_close(TicketStore& db);
+void menu_description(TicketStore& db);
 
 Priority choose_priority();
 Status choose_status();
@@ -226,7 +230,8 @@ int main() {
             case 3: menu_remove(db); break;
             case 4: menu_open(db); break;
             case 5: menu_close(db); break;
-            case 6 ... 9: println("coming soon"); break;
+            case 6: menu_description(db); break;
+            case 7 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -348,6 +353,10 @@ void TicketStore::display_tickets() const {
     }
 }
 
+bool TicketStore::exists(uint64_t id) const {
+    return id_map.find(id) != id_map.end();
+}
+
 bool parse_int(const string& src, int& dst) {
     const char* first = src.data();
     const char* last = first + src.size();
@@ -455,6 +464,14 @@ void menu_close(TicketStore& db) {
         case SetStatusError::NotFound: println("\nNot Found."); break;
         case SetStatusError::AlreadyEqual: println("\nAlready closed."); break;
     }
+}
+
+void menu_description(TicketStore& db) {
+    println("DESCRIPTION");
+
+    int choice = choose_number(1, INT_MAX, "ID: ");
+
+    
 }
 
 Priority choose_priority() {
