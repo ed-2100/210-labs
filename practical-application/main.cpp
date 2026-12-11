@@ -121,6 +121,7 @@ int choose_number(int min, int max);
 
 void menu_create(TicketStore& db);
 void menu_remove(TicketStore& db);
+void menu_open(TicketStore& db);
 
 Priority choose_priority();
 Status choose_status();
@@ -216,7 +217,8 @@ int main() {
             case 1: println("Printing..."); db.display_tickets(); break;
             case 2: menu_create(db); break;
             case 3: menu_remove(db); break;
-            case 4 ... 9: println("coming soon"); break;
+            case 4: menu_open(db); break;
+            case 5 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -289,12 +291,12 @@ bool TicketStore::remove(uint64_t id) {
         return false;
     }
 
-    Ticket p = exchange(tickets[it->second], move(tickets.back()));
+    if (it->second != tickets.size() - 1) {
+        tickets[it->second] = move(tickets[tickets.size() - 1]);
+        id_map[tickets[it->second].id] = it->second;
+    }
 
     tickets.pop_back();
-
-    id_map[tickets[it->second].id] = it->second;
-
     id_map.erase(it);
 
     return true;
