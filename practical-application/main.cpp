@@ -1,5 +1,6 @@
 // COMSC-210 | Labs 39 and 40 | Edwin Burwell
 
+#include <climits>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
@@ -86,6 +87,8 @@ public:
     // The ticket ID
     uint64_t create(TicketCreateInfo create_info);
 
+    bool remove(uint64_t id);
+
     // Displays all `Ticket`s.
     void display_tickets() const;
 };
@@ -117,6 +120,8 @@ bool parse_int(const string& src, int& dst);
 int choose_number(int min, int max);
 
 void menu_create(TicketStore& db);
+void menu_remove(TicketStore& db);
+
 Priority choose_priority();
 Status choose_status();
 
@@ -209,7 +214,7 @@ int main() {
 
         switch (choice) {
             case 1: println("Printing..."); db.display_tickets(); break;
-            case 2: menu_create(db);
+            case 2: menu_create(db); break;
             case 3 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
@@ -276,6 +281,14 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
     return id;
 }
 
+bool TicketStore::remove(uint64_t id) {
+    if (id_map.find(id) == id_map.end()) {
+        return false;
+    }
+
+    
+}
+
 void TicketStore::display_tickets() const {
     for (const Ticket& ticket : tickets) {
         println();
@@ -339,6 +352,29 @@ void menu_create(TicketStore& db) {
     Priority priority = choose_priority();
 
     Status status = choose_status();
+
+    uint64_t id = db.create(TicketCreateInfo {
+        .priority = priority,
+        .subject = subject,
+        .description = description,
+        .status = status
+    });
+
+    println("\nCreated. ID: {}", id);
+}
+
+void menu_remove(TicketStore& db) {
+    println("DELETE");
+
+    print("ID: ");
+
+    int choice = choose_number(1, INT_MAX);
+
+    if (db.remove(choice)) {
+        println("\nDeleted.");
+    } else {
+        println("\nNot found.");
+    }
 }
 
 Priority choose_priority() {
@@ -359,7 +395,7 @@ Priority choose_priority() {
 Status choose_status() {
     println(
         "Status:\n"
-        "[1] Closed\n",
+        "[1] Closed\n"
         "[2] Open"
     );
 
