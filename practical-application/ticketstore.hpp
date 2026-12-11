@@ -84,6 +84,8 @@ struct PriorityQueueEvent {
     uint64_t id;
     uint64_t generation;
     Priority priority;
+
+    bool operator<(const PriorityQueueEvent& rhs) const;
 };
 
 // The `TicketStore` class.
@@ -96,7 +98,7 @@ private:
 
     std::unordered_map<uint64_t, size_t> id_map;
     std::queue<QueueEvent> open_queue;
-    std::priority_queue<PriorityQueueEvent>
+    std::priority_queue<PriorityQueueEvent> open_priority;
 
 public:
     // Creates a new `Ticket`

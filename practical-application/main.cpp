@@ -82,12 +82,20 @@ void menu_subject(TicketStore& db);
 //  - `db`: The `TicketStore` to operate on.
 void menu_priority(TicketStore& db);
 
-// Prompts the user to edit the priority of a ticket.
+// Takes a ticket off the opened queue in order
+// of opening and displays it to the user.
 //
 // ### Arguments
 //
 //  - `db`: The `TicketStore` to operate on.
 void menu_queue(TicketStore& db);
+
+// 
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
+void menu_pqueue(TicketStore& db);
 
 // Prompts the user to choose a priority.
 //
