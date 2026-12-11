@@ -80,6 +80,13 @@ void menu_subject(TicketStore& db);
 // ### Arguments
 //
 //  - `db`: The `TicketStore` to operate on.
+void menu_priority(TicketStore& db);
+
+// Prompts the user to edit the priority of a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_queue(TicketStore& db);
 
 // Prompts the user to choose a priority.
@@ -170,9 +177,9 @@ int main() {
             "[1]  Display All\n"
             "[2]  Create\n"
             "[3]  Delete\n"
-            "[4]  Edit status\n"
-            "[5]  Edit description\n"
-            "[6]  Edit subject\n"
+            "[4]  Edit Status\n"
+            "[5]  Edit Description\n"
+            "[6]  Edit Subject\n"
             "[7]  Edit priority\n"
             "[8]  Get Highest-Priority Open Ticket\n"
             "[9]  Get Ticket in Order of Opening\n"
@@ -188,8 +195,9 @@ int main() {
             case 2: menu_create(db); break;
             case 3: menu_remove(db); break;
             case 4: menu_status(db); break;
-            case 6: menu_description(db); break;
-            case 7: menu_subject(db); break;
+            case 5: menu_description(db); break;
+            case 6: menu_subject(db); break;
+            case 7: menu_priority(db); break;
             case 8: println("coming soon"); break;
             case 9: menu_queue(db); break;
             case 10: println("Exiting..."); break;
