@@ -40,14 +40,60 @@ bool parse_int(const string& src, int& dst);
 // The chosen number.
 int choose_number(int min, int max, string_view prompt = "Choice --> ");
 
+// Prompts the user to open a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_create(TicketStore& db);
+
+// Prompts the user to remove a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_remove(TicketStore& db);
+
+// Prompts the user to edit the status of a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_status(TicketStore& db);
+
+// Prompts the user to edit the description of a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_description(TicketStore& db);
+
+// Prompts the user to edit the subject of a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_subject(TicketStore& db);
+
+// Prompts the user to edit the priority of a ticket.
+//
+// ### Arguments
+//
+//  - `db`: The `TicketStore` to operate on.
 void menu_queue(TicketStore& db);
 
+// Prompts the user to choose a priority.
+//
+// ### Returns
+//
+// The priority chosen.
 Priority choose_priority();
+
+// Prompts the user to choose a status.
+//
+// ### Returns
+//
+// The chosen status
 Status choose_status();
 
 // The `main` function
@@ -128,7 +174,7 @@ int main() {
             "[5]  Edit description\n"
             "[6]  Edit subject\n"
             "[7]  Edit priority\n"
-            "[8]  Get Highest-Priority Open\n"
+            "[8]  Get Highest-Priority Open Ticket\n"
             "[9]  Get Ticket in Order of Opening\n"
             "[10] Exit"
         );
@@ -153,7 +199,7 @@ int main() {
     }
 
 
-    return EXIT_SUCCESS; // :)
+    return EXIT_SUCCESS;
 }
 
 
@@ -331,6 +377,7 @@ void menu_queue(TicketStore& db) {
     uint64_t id;
     if (!db.pop_queue(id)) {
         println("\nNo pending newly-opened tickets.");
+        return;
     }
 
     println("\nFound ticket: {}", id);

@@ -239,7 +239,9 @@ bool TicketStore::pop_queue(uint64_t& id) {
             continue;
         }
 
-        return it->second;
+        id = event.id;
+
+        return true;
     }
 
     return false;
