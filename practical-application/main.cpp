@@ -1,9 +1,12 @@
 // COMSC-210 | Labs 39 and 40 | Edwin Burwell
 
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <queue>
 #include <random>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include <iostream>
 #include <print>
@@ -39,6 +42,7 @@ struct Ticket {
     string subject;
     string description;
     Status status;
+    uint64_t generation;
 
     // Prints the `Ticket` to `stdout`.
     void print() const;
@@ -54,6 +58,11 @@ struct TicketCreateInfo {
     Status status;
 };
 
+struct QueueEvent {
+    uint64_t id;
+    uint64_t generation;
+};
+
 // The `TicketStore` class.
 //
 // Stores and manages `Tickets`.
@@ -61,6 +70,9 @@ class TicketStore {
 private:
     vector<Ticket> tickets;
     uint64_t id_counter = 1;
+
+    unordered_map<uint64_t, size_t> id_map;
+    queue<QueueEvent> open_queue;
 
 public:
     // Creates a new `Ticket`
@@ -103,6 +115,8 @@ bool parse_int(const string& src, int& dst);
 //
 // The chosen number.
 int choose_number(int min, int max);
+
+void menu_create(TicketStore& db);
 
 // The `main` function
 //
@@ -193,7 +207,8 @@ int main() {
 
         switch (choice) {
             case 1: println("Printing..."); db.display_tickets(); break;
-            case 2 ... 9: println("coming soon"); break;
+            case 2: 
+            case 3 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -236,13 +251,25 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
     uint64_t id = id_counter;
     id_counter += 1;
 
+    size_t index = tickets.size();
+
     tickets.push_back(Ticket {
         .id = id,
         .priority = create_info.priority,
         .subject = create_info.subject,
         .description = create_info.description,
-        .status = create_info.status
+        .status = create_info.status,
+        .generation = 0
     });
+
+    id_map.emplace(id, index);
+
+    if (create_info.status == Status::Open) {
+        open_queue.push(QueueEvent {
+            .id = id,
+            .generation = 0
+        });
+    }
 
     return id;
 }
