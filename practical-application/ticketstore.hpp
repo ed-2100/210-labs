@@ -1,4 +1,4 @@
-// COMSC-210 | Labs 40 through 41 | Edwin Burwell
+// COMSC-210 | Labs 40 through 42 | Edwin Burwell
 
 #pragma once
 
@@ -75,11 +75,18 @@ struct TicketCreateInfo {
     Status status;
 };
 
+// The `QueueEvent` struct.
+//
+// Represents a Closed -> Open state change.
 struct QueueEvent {
     uint64_t id;
     uint64_t generation;
 };
 
+// The `PriorityQueueEvent` struct.
+//
+// Represents a Closed -> Open state change.
+// Also contains metadata about the priority of the ticket that changed.
 struct PriorityQueueEvent {
     uint64_t id;
     uint64_t generation;
