@@ -215,7 +215,8 @@ int main() {
         switch (choice) {
             case 1: println("Printing..."); db.display_tickets(); break;
             case 2: menu_create(db); break;
-            case 3 ... 9: println("coming soon"); break;
+            case 3: menu_remove(db); break;
+            case 4 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -282,11 +283,21 @@ uint64_t TicketStore::create(TicketCreateInfo create_info) {
 }
 
 bool TicketStore::remove(uint64_t id) {
-    if (id_map.find(id) == id_map.end()) {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
         return false;
     }
 
-    
+    Ticket p = exchange(tickets[it->second], move(tickets.back()));
+
+    tickets.pop_back();
+
+    id_map[tickets[it->second].id] = it->second;
+
+    id_map.erase(it);
+
+    return true;
 }
 
 void TicketStore::display_tickets() const {
@@ -366,7 +377,7 @@ void menu_create(TicketStore& db) {
 void menu_remove(TicketStore& db) {
     println("DELETE");
 
-    print("ID: ");
+    println("ID:");
 
     int choice = choose_number(1, INT_MAX);
 
