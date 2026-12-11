@@ -64,6 +64,11 @@ struct QueueEvent {
     uint64_t generation;
 };
 
+enum class SetStatusError {
+    NotFound,
+    AlreadyEqual
+};
+
 // The `TicketStore` class.
 //
 // Stores and manages `Tickets`.
@@ -88,6 +93,7 @@ public:
     uint64_t create(TicketCreateInfo create_info);
 
     bool remove(uint64_t id);
+    bool set_status(uint64_t id, Status status, SetStatusError& err);
 
     // Displays all `Ticket`s.
     void display_tickets() const;
@@ -302,6 +308,22 @@ bool TicketStore::remove(uint64_t id) {
     return true;
 }
 
+
+bool TicketStore::set_status(
+    uint64_t id,
+    Status status,
+    SetStatusError& err
+) {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        err = SetStatusError::NotFound;
+        return false;
+    }
+
+    
+}
+
 void TicketStore::display_tickets() const {
     for (const Ticket& ticket : tickets) {
         println();
@@ -387,6 +409,23 @@ void menu_remove(TicketStore& db) {
         println("\nDeleted.");
     } else {
         println("\nNot found.");
+    }
+}
+
+void menu_open(TicketStore& db) {
+    println("OPEN");
+
+    println("ID:");
+
+    int choice = choose_number(1, INT_MAX);
+
+    SetStatusError err;
+
+    if (db.set_status(choice, Status::Open, err)) {
+        println("\nOpened.");
+    } else switch (err) {
+        case SetStatusError::NotFound: println("\nNot Found."); break;
+        case SetStatusError::AlreadyEqual: println("\nAlready open."); break;
     }
 }
 
