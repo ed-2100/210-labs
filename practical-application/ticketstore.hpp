@@ -80,6 +80,12 @@ struct QueueEvent {
     uint64_t generation;
 };
 
+struct PriorityQueueEvent {
+    uint64_t id;
+    uint64_t generation;
+    Priority priority;
+};
+
 // The `TicketStore` class.
 //
 // Stores and manages `Tickets`.
@@ -90,6 +96,7 @@ private:
 
     std::unordered_map<uint64_t, size_t> id_map;
     std::queue<QueueEvent> open_queue;
+    std::priority_queue<PriorityQueueEvent>
 
 public:
     // Creates a new `Ticket`
