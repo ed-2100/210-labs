@@ -1,4 +1,4 @@
-// COMSC-210 | Labs 39 through 41 | Edwin Burwell
+// COMSC-210 | Labs 40 through 41 | Edwin Burwell
 
 #include "ticketstore.hpp"
 
