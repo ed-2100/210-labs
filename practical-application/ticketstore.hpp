@@ -87,6 +87,7 @@ public:
     bool set_description(uint64_t id, std::string description);
     bool set_subject(uint64_t id, std::string subject);
     bool set_priority(uint64_t id, Priority priority);
+    bool pop_queue(uint64_t& id);
 
     // Displays all `Ticket`s.
     void display_tickets() const;

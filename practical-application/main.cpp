@@ -45,6 +45,7 @@ void menu_remove(TicketStore& db);
 void menu_status(TicketStore& db);
 void menu_description(TicketStore& db);
 void menu_subject(TicketStore& db);
+void menu_queue(TicketStore& db);
 
 Priority choose_priority();
 Status choose_status();
@@ -143,7 +144,8 @@ int main() {
             case 4: menu_status(db); break;
             case 6: menu_description(db); break;
             case 7: menu_subject(db); break;
-            case 8 ... 9: println("coming soon"); break;
+            case 8: println("coming soon"); break;
+            case 9: menu_queue(db); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -321,6 +323,17 @@ void menu_subject(TicketStore& db) {
     db.set_subject(id, subject);
 
     println("\n Done.");
+}
+
+void menu_queue(TicketStore& db) {
+    println("QUEUE");
+
+    uint64_t id;
+    if (!db.pop_queue(id)) {
+        println("\nNo pending newly-opened tickets.");
+    }
+
+    println("\nFound ticket: {}", id);
 }
 
 Priority choose_priority() {

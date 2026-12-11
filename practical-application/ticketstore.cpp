@@ -220,3 +220,27 @@ bool TicketStore::get_priority(uint64_t id, Priority& buf) const {
 
     return true;
 }
+
+bool TicketStore::pop_queue(uint64_t& id) {
+    while (!open_queue.empty()) {
+        QueueEvent event = open_queue.front();
+
+        open_queue.pop();
+
+        auto it = id_map.find(event.id);
+
+        if (it == id_map.end()) {
+            continue;
+        }
+
+        Ticket& ticket = tickets[it->second];
+
+        if (ticket.generation != event.generation) {
+            continue;
+        }
+
+        return it->second;
+    }
+
+    return false;
+}
