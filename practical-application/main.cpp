@@ -94,12 +94,13 @@ public:
 
     bool remove(uint64_t id);
     bool set_status(uint64_t id, Status status, SetStatusError& err);
+    bool set_description(uint64_t id, string description);
 
     // Displays all `Ticket`s.
     void display_tickets() const;
 
     bool exists(uint64_t id) const;
-    bool get_description(uint64_t id, string& buf) const;
+    bool get_description(uint64_t id, string_view& buf) const;
 };
 
 // Helper for parsing integers.
@@ -130,8 +131,7 @@ int choose_number(int min, int max, string_view prompt = "Choice --> ");
 
 void menu_create(TicketStore& db);
 void menu_remove(TicketStore& db);
-void menu_open(TicketStore& db);
-void menu_close(TicketStore& db);
+void menu_status(TicketStore& db);
 void menu_description(TicketStore& db);
 
 Priority choose_priority();
@@ -211,10 +211,10 @@ int main() {
             "[1]  Display All\n"
             "[2]  Create\n"
             "[3]  Delete\n"
-            "[4]  Open\n"
-            "[5]  Close\n"
-            "[6]  Edit description\n"
-            "[7]  Edit subject\n"
+            "[4]  Edit status\n"
+            "[5]  Edit description\n"
+            "[6]  Edit subject\n"
+            "[7]  Edit priority\n"
             "[8]  Get Highest-Priority Open\n"
             "[9]  Get Ticket in Order of Opening\n"
             "[10] Exit"
@@ -228,8 +228,7 @@ int main() {
             case 1: println("Printing..."); db.display_tickets(); break;
             case 2: menu_create(db); break;
             case 3: menu_remove(db); break;
-            case 4: menu_open(db); break;
-            case 5: menu_close(db); break;
+            case 4: menu_status(db); break;
             case 6: menu_description(db); break;
             case 7 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
@@ -336,6 +335,26 @@ bool TicketStore::set_status(
     }
 
     ticket.status = status;
+    ticket.generation += 1;
+
+    open_queue.push(QueueEvent {
+        .id = id,
+        .generation = ticket.generation
+    });
+
+    return true;
+}
+
+bool TicketStore::set_description(uint64_t id, string description) {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    Ticket& ticket = tickets[it->second];
+
+    ticket.description = description;
     ticket.generation += 1;
 
     open_queue.push(QueueEvent {
@@ -471,7 +490,23 @@ void menu_description(TicketStore& db) {
 
     int choice = choose_number(1, INT_MAX, "ID: ");
 
-    
+    string_view description;
+
+    if (!db.get_description(choice, description)) {
+        println("\nNot found.");
+        return;
+    }
+
+    println("Current description: {}", description);
+
+    print("New description: ");
+
+    string buf;
+    getline(cin, buf);
+
+    db.set_description(choice, buf);
+
+    println("\n Done.");
 }
 
 Priority choose_priority() {
