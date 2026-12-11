@@ -117,6 +117,8 @@ bool parse_int(const string& src, int& dst);
 int choose_number(int min, int max);
 
 void menu_create(TicketStore& db);
+Priority choose_priority();
+Status choose_status();
 
 // The `main` function
 //
@@ -207,7 +209,7 @@ int main() {
 
         switch (choice) {
             case 1: println("Printing..."); db.display_tickets(); break;
-            case 2: 
+            case 2: menu_create(db);
             case 3 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
@@ -319,4 +321,49 @@ int choose_number(int min, int max) {
     }
 
     return choice;
+}
+
+void menu_create(TicketStore& db) {
+    println("CREATE");
+
+    print("Subject: ");
+
+    string subject;
+    getline(cin, subject);
+
+    print("Description: ");
+
+    string description;
+    getline(cin, description);
+
+    Priority priority = choose_priority();
+
+    Status status = choose_status();
+}
+
+Priority choose_priority() {
+    println(
+        "Priority:\n"
+        "[1] Very Low\n"
+        "[2] Low\n"
+        "[3] Medium\n"
+        "[4] High\n"
+        "[5] Critical"
+    );
+
+    int choice = choose_number(1, 5);
+
+    return static_cast<Priority>(choice - 1);
+}
+
+Status choose_status() {
+    println(
+        "Status:\n"
+        "[1] Closed\n",
+        "[2] Open"
+    );
+
+    int choice = choose_number(1, 2);
+
+    return static_cast<Status>(choice - 1);
 }
