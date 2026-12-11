@@ -1,110 +1,18 @@
 // COMSC-210 | Labs 39 and 40 | Edwin Burwell
 
+#include "ticketstore.hpp"
+
 #include <climits>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <queue>
 #include <random>
 #include <string>
-#include <unordered_map>
-#include <vector>
 #include <iostream>
 #include <print>
 #include <array>
 
 using namespace std;
-
-// The `Priority` enum.
-//
-// Represents the priority of a `Ticket`.
-enum class Priority {
-    VeryLow,
-    Low,
-    Medium,
-    High,
-    Critical
-};
-
-// The `Status` enum.
-//
-// Represents the status of a `Ticket`.
-enum class Status {
-    Closed,
-    Open
-};
-
-string_view status_to_string(const Status& status);
-string_view priority_to_string(const Priority& priority);
-
-// The `Ticket` struct.
-//
-// Holds all info on a given ticket.
-struct Ticket {
-    uint64_t id;
-    Priority priority;
-    string subject;
-    string description;
-    Status status;
-    uint64_t generation;
-
-    // Prints the `Ticket` to `stdout`.
-    void print() const;
-};
-
-// The `TicketCreateInfo` struct.
-//
-// Acts as a proxy for creating `Ticket`s in the `TicketStore`.
-struct TicketCreateInfo {
-    Priority priority;
-    string subject;
-    string description;
-    Status status;
-};
-
-struct QueueEvent {
-    uint64_t id;
-    uint64_t generation;
-};
-
-// The `TicketStore` class.
-//
-// Stores and manages `Tickets`.
-class TicketStore {
-private:
-    vector<Ticket> tickets;
-    uint64_t id_counter = 1;
-
-    unordered_map<uint64_t, size_t> id_map;
-    queue<QueueEvent> open_queue;
-
-public:
-    // Creates a new `Ticket`
-    //
-    // ### Arguments
-    //
-    // - `create_info`: The metadata to create the ticket with
-    //
-    // ### Returns
-    //
-    // The ticket ID
-    uint64_t create(TicketCreateInfo create_info);
-
-    bool remove(uint64_t id);
-    bool set_status(uint64_t id, Status status);
-    bool set_description(uint64_t id, string description);
-    bool set_subject(uint64_t id, string subject);
-    bool set_priority(uint64_t id, Priority priority);
-
-    // Displays all `Ticket`s.
-    void display_tickets() const;
-
-    bool exists(uint64_t id) const;
-    bool get_status(uint64_t id, Status& buf) const;
-    bool get_description(uint64_t id, string_view& buf) const;
-    bool get_subject(uint64_t id, string_view& buf) const;
-    bool get_priority(uint64_t id, Priority& priority) const;
-};
 
 // Helper for parsing integers.
 //
@@ -246,207 +154,6 @@ int main() {
     return EXIT_SUCCESS; // :)
 }
 
-string_view status_to_string(const Status& status) {
-    array statuses = {
-        "Closed",
-        "Open"
-    };
-
-    return statuses[static_cast<size_t>(status)];
-}
-
-string_view priority_to_string(const Priority& priority) {
-    array priorities = {
-        "Very Low",
-        "Low",
-        "Medium",
-        "High",
-        "Critical"
-    };
-
-    return priorities[static_cast<size_t>(priority)];
-}
-
-void Ticket::print() const {
-    println(
-        "Ticket {}:\n"
-        "    Priority: {}\n"
-        "    Subject: {}\n"
-        "    Description: {}\n"
-        "    Status: {}",
-        id,
-        status_to_string(status),
-        subject,
-        description,
-        priority_to_string(priority)
-    );
-}
-
-uint64_t TicketStore::create(TicketCreateInfo create_info) {
-    uint64_t id = id_counter;
-    id_counter += 1;
-
-    size_t index = tickets.size();
-
-    tickets.push_back(Ticket {
-        .id = id,
-        .priority = create_info.priority,
-        .subject = create_info.subject,
-        .description = create_info.description,
-        .status = create_info.status,
-        .generation = 0
-    });
-
-    id_map.emplace(id, index);
-
-    if (create_info.status == Status::Open) {
-        open_queue.push(QueueEvent {
-            .id = id,
-            .generation = 0
-        });
-    }
-
-    return id;
-}
-
-bool TicketStore::remove(uint64_t id) {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    if (it->second != tickets.size() - 1) {
-        tickets[it->second] = move(tickets[tickets.size() - 1]);
-        id_map[tickets[it->second].id] = it->second;
-    }
-
-    tickets.pop_back();
-    id_map.erase(it);
-
-    return true;
-}
-
-bool TicketStore::set_status(uint64_t id, Status status) {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    Ticket& ticket = tickets[it->second];
-
-    Status old_status = ticket.status;
-
-    ticket.status = status;
-    ticket.generation += 1;
-
-    if (old_status == Status::Closed && status == Status::Open) {
-        open_queue.push(QueueEvent {
-            .id = id,
-            .generation = ticket.generation
-        });
-    }
-
-    return true;
-}
-
-bool TicketStore::set_description(uint64_t id, string description) {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    Ticket& ticket = tickets[it->second];
-
-    ticket.description = description;
-    ticket.generation += 1;
-
-    return true;
-}
-
-bool TicketStore::set_subject(uint64_t id, string description) {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    Ticket& ticket = tickets[it->second];
-
-    ticket.description = description;
-    ticket.generation += 1;
-
-    return true;
-}
-
-void TicketStore::display_tickets() const {
-    for (const Ticket& ticket : tickets) {
-        println();
-        ticket.print();
-    }
-}
-
-bool TicketStore::exists(uint64_t id) const {
-    return id_map.find(id) != id_map.end();
-}
-
-bool TicketStore::get_status(uint64_t id, Status& buf) const {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    const Ticket& ticket = tickets[it->second];
-
-    buf = ticket.status;
-
-    return true;
-}
-
-bool TicketStore::get_description(uint64_t id, string_view& buf) const {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    const Ticket& ticket = tickets[it->second];
-
-    buf = ticket.description;
-
-    return true;
-}
-
-bool TicketStore::get_subject(uint64_t id, string_view& buf) const {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    const Ticket& ticket = tickets[it->second];
-
-    buf = ticket.subject;
-
-    return true;
-}
-
-bool TicketStore::get_priority(uint64_t id, Priority& buf) const {
-    auto it = id_map.find(id);
-
-    if (it == id_map.end()) {
-        return false;
-    }
-
-    const Ticket& ticket = tickets[it->second];
-
-    buf = ticket.priority;
-
-    return true;
-}
 
 bool parse_int(const string& src, int& dst) {
     const char* first = src.data();
@@ -569,6 +276,28 @@ void menu_description(TicketStore& db) {
     db.set_description(id, description);
 
     println("\nChanged description to: {}", description);
+}
+
+void menu_priority(TicketStore& db) {
+    println("PRIORITY");
+
+    int id = choose_number(1, INT_MAX, "ID: ");
+
+    Priority buf;
+    if (!db.get_priority(id, buf)) {
+        println("\nNot found.");
+        return;
+    }
+
+    println("Current priority: {}", priority_to_string(buf));
+
+    print("New priority: ");
+
+    Priority priority = choose_priority();
+
+    db.set_priority(id, priority);
+
+    println("\nChanged priority to: {}", priority_to_string(buf));
 }
 
 void menu_subject(TicketStore& db) {
