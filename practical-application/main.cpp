@@ -123,11 +123,12 @@ bool parse_int(const string& src, int& dst);
 // ### Returns
 //
 // The chosen number.
-int choose_number(int min, int max);
+int choose_number(int min, int max, string_view prompt = "Choice --> ");
 
 void menu_create(TicketStore& db);
 void menu_remove(TicketStore& db);
 void menu_open(TicketStore& db);
+void menu_close(TicketStore& db);
 
 Priority choose_priority();
 Status choose_status();
@@ -224,7 +225,8 @@ int main() {
             case 2: menu_create(db); break;
             case 3: menu_remove(db); break;
             case 4: menu_open(db); break;
-            case 5 ... 9: println("coming soon"); break;
+            case 5: menu_close(db); break;
+            case 6 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -321,7 +323,22 @@ bool TicketStore::set_status(
         return false;
     }
 
-    
+    Ticket& ticket = tickets[it->second];
+
+    if (ticket.status == status) {
+        err = SetStatusError::AlreadyEqual;
+        return false;
+    }
+
+    ticket.status = status;
+    ticket.generation += 1;
+
+    open_queue.push(QueueEvent {
+        .id = id,
+        .generation = ticket.generation
+    });
+
+    return true;
 }
 
 void TicketStore::display_tickets() const {
@@ -349,11 +366,11 @@ bool parse_int(const string& src, int& dst) {
     return true;
 }
 
-int choose_number(int min, int max) {
+int choose_number(int min, int max, string_view prompt) {
     int choice;
 
     while (true) {
-        print("Choice --> ");
+        cout << prompt;
 
         string buf;
         getline(cin, buf);
@@ -401,9 +418,7 @@ void menu_create(TicketStore& db) {
 void menu_remove(TicketStore& db) {
     println("DELETE");
 
-    println("ID:");
-
-    int choice = choose_number(1, INT_MAX);
+    int choice = choose_number(1, INT_MAX, "ID: ");
 
     if (db.remove(choice)) {
         println("\nDeleted.");
@@ -415,9 +430,7 @@ void menu_remove(TicketStore& db) {
 void menu_open(TicketStore& db) {
     println("OPEN");
 
-    println("ID:");
-
-    int choice = choose_number(1, INT_MAX);
+    int choice = choose_number(1, INT_MAX, "ID: ");
 
     SetStatusError err;
 
@@ -426,6 +439,21 @@ void menu_open(TicketStore& db) {
     } else switch (err) {
         case SetStatusError::NotFound: println("\nNot Found."); break;
         case SetStatusError::AlreadyEqual: println("\nAlready open."); break;
+    }
+}
+
+void menu_close(TicketStore& db) {
+    println("CLOSE");
+
+    int choice = choose_number(1, INT_MAX, "ID: ");
+
+    SetStatusError err;
+
+    if (db.set_status(choice, Status::Closed, err)) {
+        println("\nClosed.");
+    } else switch (err) {
+        case SetStatusError::NotFound: println("\nNot Found."); break;
+        case SetStatusError::AlreadyEqual: println("\nAlready closed."); break;
     }
 }
 
