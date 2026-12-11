@@ -26,8 +26,26 @@ enum class Status {
     Open
 };
 
-// Helper function to convert a given `Status` to a 
+// Helper function to convert a given `Status` to something printable.
+//
+// ### Arguments
+//
+//  - `status`: The status to convert.
+//
+// ### Returns
+//
+// The printable value.
 std::string_view status_to_string(const Status& status);
+
+// Helper function to convert a given `Priority` to something printable.
+//
+// ### Arguments
+//
+//  - `priority`: The priority to convert.
+//
+// ### Returns
+//
+// The printable value.
 std::string_view priority_to_string(const Priority& priority);
 
 // The `Ticket` struct.
@@ -83,19 +101,57 @@ public:
     // The ticket ID
     uint64_t create(TicketCreateInfo create_info);
 
+    // Removes a ticket from the `TicketStore`.
+    //
+    // ### Arguements
+    //
+    //  - `id`: The ID of the ticket to be removed.
+    //
+    // ### Returns
+    //
+    // A boolean value, where true means the ticket was successfully removed.
     bool remove(uint64_t id);
-    bool set_status(uint64_t id, Status status);
-    bool set_description(uint64_t id, std::string description);
-    bool set_subject(uint64_t id, std::string subject);
-    bool set_priority(uint64_t id, Priority priority);
+
+    // Takes a ticket in order of opening off the queue.
+    //
+    // ### Arguments
+    //
+    //  - `id`: A destination to store the id, if present.
+    //
+    // ### Returns
+    //
+    // A boolean value, where true means a ticket was successfully popped.
     bool pop_queue(uint64_t& id);
 
     // Displays all `Ticket`s.
     void display_tickets() const;
 
+    // Checks if a ticket exists.
+    //
+    // ### Arguments
+    //
+    //  - `id`: The ID of the ticket to check on.
+    //
+    // ### Returns
+    //
+    // A boolean value, where true means found.
     bool exists(uint64_t id) const;
+
+    // ===================
+    // ===== GETTERS =====
+    // ===================
+
     bool get_status(uint64_t id, Status& buf) const;
     bool get_description(uint64_t id, std::string_view& buf) const;
     bool get_subject(uint64_t id, std::string_view& buf) const;
     bool get_priority(uint64_t id, Priority& priority) const;
+
+    // ===================
+    // ===== SETTERS =====
+    // ===================
+
+    bool set_status(uint64_t id, Status status);
+    bool set_description(uint64_t id, std::string description);
+    bool set_subject(uint64_t id, std::string subject);
+    bool set_priority(uint64_t id, Priority priority);
 };
