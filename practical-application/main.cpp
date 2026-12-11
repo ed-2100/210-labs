@@ -170,7 +170,7 @@ int main() {
         "Will take in for repairs...",
     };
 
-    mt19937 gen(42);
+    mt19937 gen(43);
     uniform_int_distribution<size_t> dist_priority(0, 4);
     uniform_int_distribution<size_t> dist_subjects(0, subjects.size() - 1);
     uniform_int_distribution<size_t> dist_descriptions(0, descriptions.size() - 1);
@@ -187,7 +187,7 @@ int main() {
 
     int choice = 0;
 
-    while (choice != 10) {
+    while (choice != 11) {
         println(
             "===== Help Desk Ticket System =====\n"
             "[1]  Display All\n"
@@ -203,7 +203,7 @@ int main() {
             "[11] Exit"
         );
 
-        choice = choose_number(1, 10);
+        choice = choose_number(1, 11);
 
         println();
 
@@ -422,7 +422,21 @@ void menu_pqueue(TicketStore& db) {
 }
 
 void menu_display_single(TicketStore& db) {
-    
+    println("DISPLAY TICKET");
+
+    int id = choose_number(1, INT_MAX, "ID: ");
+
+    if (!db.exists(id)) {
+        println("\nNot found.");
+        return;
+    }
+
+    println();
+
+    db.display_ticket(id);
+
+    println("\nDone.");
+
 }
 
 Priority choose_priority() {

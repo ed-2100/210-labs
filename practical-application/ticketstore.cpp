@@ -36,10 +36,10 @@ void Ticket::print() const {
         "    Description: {}\n"
         "    Status: {}",
         id,
-        status_to_string(status),
+        priority_to_string(priority),
         subject,
         description,
-        priority_to_string(priority)
+        status_to_string(status)
     );
 }
 
