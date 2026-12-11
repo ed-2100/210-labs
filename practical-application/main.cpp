@@ -34,6 +34,9 @@ enum class Status {
     Open
 };
 
+string_view status_to_string(const Status& status);
+string_view priority_to_string(const Priority& priority);
+
 // The `Ticket` struct.
 //
 // Holds all info on a given ticket.
@@ -129,9 +132,7 @@ void menu_create(TicketStore& db);
 void menu_remove(TicketStore& db);
 void menu_status(TicketStore& db);
 void menu_description(TicketStore& db);
-
-string_view status_to_string(const Status& status);
-string_view priority_to_string(const Priority& priority);
+void menu_subject(TicketStore& db);
 
 Priority choose_priority();
 Status choose_status();
@@ -229,7 +230,8 @@ int main() {
             case 3: menu_remove(db); break;
             case 4: menu_status(db); break;
             case 6: menu_description(db); break;
-            case 7 ... 9: println("coming soon"); break;
+            case 7: menu_subject(&db); break;
+            case 8 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
 
@@ -240,8 +242,16 @@ int main() {
     return EXIT_SUCCESS; // :)
 }
 
-
 string_view status_to_string(const Status& status) {
+    array statuses = {
+        "Closed",
+        "Open"
+    };
+
+    return statuses[static_cast<size_t>(status)];
+}
+
+string_view priority_to_string(const Priority& priority) {
     array priorities = {
         "Very Low",
         "Low",
@@ -250,21 +260,10 @@ string_view status_to_string(const Status& status) {
         "Critical"
     };
 
-}
-
-string_view priority_to_string(const Priority& priority) {
-
-
-    array statuses = {
-        "Closed",
-        "Open"
-    };
-
-    return 
+    return priorities[static_cast<size_t>(priority)];
 }
 
 void Ticket::print() const {
-
     println(
         "Ticket {}:\n"
         "    Priority: {}\n"
@@ -272,10 +271,10 @@ void Ticket::print() const {
         "    Description: {}\n"
         "    Status: {}",
         id,
-        priorities[static_cast<size_t>(priority)],
+        status_to_string(status),
         subject,
         description,
-        statuses[static_cast<size_t>(status)]
+        priority_to_string(priority)
     );
 }
 
@@ -333,13 +332,17 @@ bool TicketStore::set_status(uint64_t id, Status status) {
 
     Ticket& ticket = tickets[it->second];
 
+    Status old_status = ticket.status;
+
     ticket.status = status;
     ticket.generation += 1;
 
-    open_queue.push(QueueEvent {
-        .id = id,
-        .generation = ticket.generation
-    });
+    if (old_status == Status::Closed && status == Status::Open) {
+        open_queue.push(QueueEvent {
+            .id = id,
+            .generation = ticket.generation
+        });
+    }
 
     return true;
 }
@@ -463,51 +466,64 @@ void menu_status(TicketStore& db) {
         println("\nNot Found.");
     }
 
-    Status status;
-    db.get_status(id, status);
+    Status old_status;
+    db.get_status(id, old_status);
 
-    println("Current status: {}", status);
+    println("Current status: {}", status_to_string(old_status));
 
-    SetStatusError err;
-    db.set_status(id, choose_status(), err)
+    println("New status:");
 
-}
+    Status new_status = choose_status();
 
-void menu_close(TicketStore& db) {
-    println("CLOSE");
+    db.set_status(id, new_status);
 
-    int choice = choose_number(1, INT_MAX, "ID: ");
-
-    SetStatusError err;
-
-    if (db.set_status(choice, Status::Closed, err)) {
-        println("\nClosed.");
-    } else switch (err) {
-        case SetStatusError::NotFound: println("\nNot Found."); break;
-        case SetStatusError::AlreadyEqual: println("\nAlready closed."); break;
-    }
+    println("\nChanged status to {}.", status_to_string(new_status));
 }
 
 void menu_description(TicketStore& db) {
     println("DESCRIPTION");
 
-    int choice = choose_number(1, INT_MAX, "ID: ");
+    int id = choose_number(1, INT_MAX, "ID: ");
 
-    string_view description;
+    string_view buf;
 
-    if (!db.get_description(choice, description)) {
+    if (!db.get_description(id, buf)) {
         println("\nNot found.");
         return;
     }
 
-    println("Current description: {}", description);
+    println("Current description: {}", buf);
 
     print("New description: ");
 
-    string buf;
-    getline(cin, buf);
+    string description;
+    getline(cin, description);
 
-    db.set_description(choice, buf);
+    db.set_description(id, description);
+
+    println("\n Done.");
+}
+
+void menu_description(TicketStore& db) {
+    println("SUBJECT");
+
+    int id = choose_number(1, INT_MAX, "ID: ");
+
+    string_view buf;
+
+    if (!db.get_description(id, buf)) {
+        println("\nNot found.");
+        return;
+    }
+
+    println("Current subject: {}", buf);
+
+    print("New subject: ");
+
+    string subject;
+    getline(cin, subject);
+
+    db.set_subject(id, subject);
 
     println("\n Done.");
 }
