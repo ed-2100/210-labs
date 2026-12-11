@@ -93,6 +93,8 @@ public:
     bool remove(uint64_t id);
     bool set_status(uint64_t id, Status status);
     bool set_description(uint64_t id, string description);
+    bool set_subject(uint64_t id, string subject);
+    bool set_priority(uint64_t id, Priority priority);
 
     // Displays all `Ticket`s.
     void display_tickets() const;
@@ -100,6 +102,8 @@ public:
     bool exists(uint64_t id) const;
     bool get_status(uint64_t id, Status& buf) const;
     bool get_description(uint64_t id, string_view& buf) const;
+    bool get_subject(uint64_t id, string_view& buf) const;
+    bool get_priority(uint64_t id, Priority& priority) const;
 };
 
 // Helper for parsing integers.
@@ -230,7 +234,7 @@ int main() {
             case 3: menu_remove(db); break;
             case 4: menu_status(db); break;
             case 6: menu_description(db); break;
-            case 7: menu_subject(&db); break;
+            case 7: menu_subject(db); break;
             case 8 ... 9: println("coming soon"); break;
             case 10: println("Exiting..."); break;
         }
@@ -359,10 +363,20 @@ bool TicketStore::set_description(uint64_t id, string description) {
     ticket.description = description;
     ticket.generation += 1;
 
-    open_queue.push(QueueEvent {
-        .id = id,
-        .generation = ticket.generation
-    });
+    return true;
+}
+
+bool TicketStore::set_subject(uint64_t id, string description) {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    Ticket& ticket = tickets[it->second];
+
+    ticket.description = description;
+    ticket.generation += 1;
 
     return true;
 }
@@ -376,6 +390,62 @@ void TicketStore::display_tickets() const {
 
 bool TicketStore::exists(uint64_t id) const {
     return id_map.find(id) != id_map.end();
+}
+
+bool TicketStore::get_status(uint64_t id, Status& buf) const {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    const Ticket& ticket = tickets[it->second];
+
+    buf = ticket.status;
+
+    return true;
+}
+
+bool TicketStore::get_description(uint64_t id, string_view& buf) const {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    const Ticket& ticket = tickets[it->second];
+
+    buf = ticket.description;
+
+    return true;
+}
+
+bool TicketStore::get_subject(uint64_t id, string_view& buf) const {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    const Ticket& ticket = tickets[it->second];
+
+    buf = ticket.subject;
+
+    return true;
+}
+
+bool TicketStore::get_priority(uint64_t id, Priority& buf) const {
+    auto it = id_map.find(id);
+
+    if (it == id_map.end()) {
+        return false;
+    }
+
+    const Ticket& ticket = tickets[it->second];
+
+    buf = ticket.priority;
+
+    return true;
 }
 
 bool parse_int(const string& src, int& dst) {
@@ -462,14 +532,12 @@ void menu_status(TicketStore& db) {
 
     int id = choose_number(1, INT_MAX, "ID: ");
 
-    if (!db.exists(id)) {
+    Status buf;
+    if (!db.get_status(id, buf)) {
         println("\nNot Found.");
     }
 
-    Status old_status;
-    db.get_status(id, old_status);
-
-    println("Current status: {}", status_to_string(old_status));
+    println("Current status: {}", status_to_string(buf));
 
     println("New status:");
 
@@ -477,7 +545,7 @@ void menu_status(TicketStore& db) {
 
     db.set_status(id, new_status);
 
-    println("\nChanged status to {}.", status_to_string(new_status));
+    println("\nChanged status to: {}", status_to_string(new_status));
 }
 
 void menu_description(TicketStore& db) {
@@ -486,7 +554,6 @@ void menu_description(TicketStore& db) {
     int id = choose_number(1, INT_MAX, "ID: ");
 
     string_view buf;
-
     if (!db.get_description(id, buf)) {
         println("\nNot found.");
         return;
@@ -501,17 +568,16 @@ void menu_description(TicketStore& db) {
 
     db.set_description(id, description);
 
-    println("\n Done.");
+    println("\nChanged description to: {}", description);
 }
 
-void menu_description(TicketStore& db) {
+void menu_subject(TicketStore& db) {
     println("SUBJECT");
 
     int id = choose_number(1, INT_MAX, "ID: ");
 
     string_view buf;
-
-    if (!db.get_description(id, buf)) {
+    if (!db.get_subject(id, buf)) {
         println("\nNot found.");
         return;
     }
