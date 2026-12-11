@@ -64,11 +64,6 @@ struct QueueEvent {
     uint64_t generation;
 };
 
-enum class SetStatusError {
-    NotFound,
-    AlreadyEqual
-};
-
 // The `TicketStore` class.
 //
 // Stores and manages `Tickets`.
@@ -93,13 +88,14 @@ public:
     uint64_t create(TicketCreateInfo create_info);
 
     bool remove(uint64_t id);
-    bool set_status(uint64_t id, Status status, SetStatusError& err);
+    bool set_status(uint64_t id, Status status);
     bool set_description(uint64_t id, string description);
 
     // Displays all `Ticket`s.
     void display_tickets() const;
 
     bool exists(uint64_t id) const;
+    bool get_status(uint64_t id, Status& buf) const;
     bool get_description(uint64_t id, string_view& buf) const;
 };
 
@@ -133,6 +129,9 @@ void menu_create(TicketStore& db);
 void menu_remove(TicketStore& db);
 void menu_status(TicketStore& db);
 void menu_description(TicketStore& db);
+
+string_view status_to_string(const Status& status);
+string_view priority_to_string(const Priority& priority);
 
 Priority choose_priority();
 Status choose_status();
@@ -241,7 +240,8 @@ int main() {
     return EXIT_SUCCESS; // :)
 }
 
-void Ticket::print() const {
+
+string_view status_to_string(const Status& status) {
     array priorities = {
         "Very Low",
         "Low",
@@ -250,10 +250,20 @@ void Ticket::print() const {
         "Critical"
     };
 
+}
+
+string_view priority_to_string(const Priority& priority) {
+
+
     array statuses = {
         "Closed",
         "Open"
     };
+
+    return 
+}
+
+void Ticket::print() const {
 
     println(
         "Ticket {}:\n"
@@ -314,25 +324,14 @@ bool TicketStore::remove(uint64_t id) {
     return true;
 }
 
-
-bool TicketStore::set_status(
-    uint64_t id,
-    Status status,
-    SetStatusError& err
-) {
+bool TicketStore::set_status(uint64_t id, Status status) {
     auto it = id_map.find(id);
 
     if (it == id_map.end()) {
-        err = SetStatusError::NotFound;
         return false;
     }
 
     Ticket& ticket = tickets[it->second];
-
-    if (ticket.status == status) {
-        err = SetStatusError::AlreadyEqual;
-        return false;
-    }
 
     ticket.status = status;
     ticket.generation += 1;
@@ -455,19 +454,23 @@ void menu_remove(TicketStore& db) {
     }
 }
 
-void menu_open(TicketStore& db) {
+void menu_status(TicketStore& db) {
     println("OPEN");
 
-    int choice = choose_number(1, INT_MAX, "ID: ");
+    int id = choose_number(1, INT_MAX, "ID: ");
+
+    if (!db.exists(id)) {
+        println("\nNot Found.");
+    }
+
+    Status status;
+    db.get_status(id, status);
+
+    println("Current status: {}", status);
 
     SetStatusError err;
+    db.set_status(id, choose_status(), err)
 
-    if (db.set_status(choice, Status::Open, err)) {
-        println("\nOpened.");
-    } else switch (err) {
-        case SetStatusError::NotFound: println("\nNot Found."); break;
-        case SetStatusError::AlreadyEqual: println("\nAlready open."); break;
-    }
 }
 
 void menu_close(TicketStore& db) {
@@ -511,7 +514,7 @@ void menu_description(TicketStore& db) {
 
 Priority choose_priority() {
     println(
-        "Priority:\n"
+        "Priorities:\n"
         "[1] Very Low\n"
         "[2] Low\n"
         "[3] Medium\n"
@@ -526,7 +529,7 @@ Priority choose_priority() {
 
 Status choose_status() {
     println(
-        "Status:\n"
+        "Statuses:\n"
         "[1] Closed\n"
         "[2] Open"
     );
